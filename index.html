@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>孤島洋館からの脱出 〜ミス研〜2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;700&family=Shippori+Mincho:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* 基本テーマ・レスポンシブ（PC / スマホ両対応 100dvh） */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            height: 100dvh;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Shippori Mincho', 'Noto Sans SC', serif;
+            background: radial-gradient(ellipse at top, #171d2c 0%, #090b10 100%);
+            color: #e7dfd5;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* 残り1分未満のタイマー警告点滅 */
+        @keyframes urgentBlink {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.95); box-shadow: 0 0 14px rgba(239, 68, 68, 0.65); }
+            50% { border-color: rgba(127, 29, 29, 0.3); box-shadow: none; }
+        }
+        .timer-urgent {
+            animation: urgentBlink 0.8s infinite;
+            color: #f87171 !important;
+        }
+
+        /* SVGクリック可能オブジェクトのハイライト */
+        .svg-hotspot {
+            cursor: pointer;
+            transition: filter 0.2s ease, opacity 0.2s ease;
+        }
+        .svg-hotspot:hover {
+            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.85)) brightness(1.12);
+        }
+        .svg-hotspot:active {
+            filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.95)) brightness(1.22);
+        }
+
+        /* ピアノ鍵盤（音名・番号表記なし） */
+        .piano-key-white {
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 85%, #cbd5e1 100%);
+            border: 1px solid #334155;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 4px 0 #1e293b;
+            transition: transform 0.05s, background 0.05s;
+        }
+        .piano-key-white:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1e293b;
+            background: #fef08a;
+        }
+        .piano-key-black {
+            background: linear-gradient(180deg, #1e293b 0%, #090d16 90%);
+            border: 1px solid #020617;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 3px 0 #000;
+            transition: transform 0.05s;
+        }
+        .piano-key-black:active {
+            transform: translateY(2px);
+            background: #475569;
+        }
+
+        /* iOS Safari横伸び防止用モーダル制御 */
+        #modal-overlay {
+            overflow-x: hidden;
+        }
+        #modal-box {
+            width: 100%;
+            max-width: min(36rem, calc(100vw - 1.5rem));
+            overflow-x: hidden;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        /* スマホ横画面（ランドスケープ）非対応オーバーレイ */
+        #rotate-overlay {
+            display: none;
+        }
+        @media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+            #rotate-overlay {
+                display: flex !important;
+            }
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #10141e; }
+        ::-webkit-scrollbar-thumb { background: #785a28; border-radius: 3px; }
+    </style>
+</head>
+<body class="p-1.5 sm:p-2.5 gap-1.5 sm:gap-2">
+
+    <!-- スマホ横画面非対応オーバーレイ -->
+    <div id="rotate-overlay" class="fixed inset-0 z-[999] bg-[#07090e] flex-col items-center justify-center p-6 text-center">
+        <div class="text-5xl mb-4 animate-bounce">📱</div>
+        <h2 id="rotate-title" class="text-lg font-bold text-[#f3e5ab] mb-2">縦画面専用です</h2>
+        <p id="rotate-desc" class="text-sm text-slate-300 leading-relaxed max-w-xs">
+            このゲームは縦画面専用です。端末を縦向きにしてお楽しみください。
+        </p>
+    </div>
+
+    <!-- 上部ヘッダー（ゲーム本編表示） -->
+    <header id="game-header" class="hidden shrink-0 w-full max-w-6xl flex flex-wrap items-center justify-between gap-1.5 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#11151f]/95 border border-[#d4af37]/40 shadow-lg">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base sm:text-xl shrink-0">🕯️</span>
+            <div class="min-w-0">
+                <h1 id="location-title" class="text-xs sm:text-base font-bold text-[#f3e5ab] truncate">閉ざされた客室（北壁）</h1>
+                <p id="header-guide" class="text-[10px] sm:text-[11px] text-slate-400 truncate">観察眼と調査内容から謎を解こう。</p>
+            </div>
+        </div>
+
+        <!-- 制限時間カウントダウン -->
+        <div id="timer-box" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#181d29] border-2 border-[#d4af37]/60 shadow-inner shrink-0">
+            <span class="text-[#d4af37] text-xs sm:text-sm">⏳</span>
+            <span id="timer-display" class="mono-font text-sm sm:text-lg font-bold tracking-widest text-[#f3e5ab]">03:00</span>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button onclick="openMemoModal()" class="px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs rounded-lg bg-[#231d14] hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] transition flex items-center gap-1">
+                <span>📖</span><span id="btn-memo-label" class="hidden sm:inline">調査手帖</span><span id="memo-count" class="px-1.5 rounded-full bg-[#b8860b] text-white text-[10px]">0</span>
+            </button>
+            <button onclick="toggleSound()" class="px-2 py-1 text-[11px] sm:text-xs rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 transition flex items-center gap-1">
+                <span id="sound-icon">🔊</span><span id="sound-label" class="hidden md:inline">音声 ON</span>
+            </button>
+            <button onclick="openOptionsModal()" aria-label="Options" class="px-2 py-1 text-[11px] sm:text-xs rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-[#d4af37]/40 text-[#f3e5ab] transition">
+                ⚙️
+            </button>
+            <button onclick="confirmReturnToTitle()" aria-label="Title" class="px-2 py-1 text-[11px] sm:text-xs rounded-lg bg-slate-900 hover:bg-red-950 border border-slate-700 text-slate-400 hover:text-red-300 transition">
+                ⏏
+            </button>
+        </div>
+    </header>
+
+    <!-- メインビューポート（レスポンシブ中央領域） -->
+    <main id="viewport-wrapper" class="relative flex-1 min-h-0 w-full max-w-6xl rounded-2xl overflow-hidden border-2 border-[#d4af37]/35 bg-[#0b0e14] shadow-[0_0_45px_rgba(0,0,0,0.95)] flex items-center justify-center">
+
+        <!-- [0] タイトル画面（ロゴとVer 16のみ言語変更時も常に日本語固定） -->
+        <section id="screen-title" class="w-full h-full relative flex flex-col items-center justify-center p-4 text-center bg-[radial-gradient(circle_at_center,_#1a2030_0%,_#090b10_100%)]">
+            <svg viewBox="0 0 800 450" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" preserveAspectRatio="xMidYMid slice">
+                <circle cx="620" cy="95" r="56" fill="#fde68a" opacity="0.22"/>
+                <path d="M0 360 Q200 330 400 355 T800 345 L800 450 L0 450 Z" fill="#07090d"/>
+                <polygon points="290,320 290,175 340,130 390,175 415,175 465,125 515,175 515,320" fill="#131722"/>
+                <rect x="320" y="195" width="16" height="24" fill="#d4af37" opacity="0.5"/>
+                <rect x="468" y="195" width="16" height="24" fill="#d4af37" opacity="0.5"/>
+                <rect x="392" y="230" width="20" height="32" fill="#dc2626" opacity="0.45"/>
+            </svg>
+
+            <div class="relative z-10 max-w-2xl px-2">
+                <div class="inline-block px-3 py-0.5 mb-2 rounded-full bg-slate-900/90 border border-[#d4af37]/50 text-[#d4af37] text-[10px] sm:text-xs tracking-[0.22em]">
+                    MYSTERY ESCAPE ADVENTURE
+                </div>
+                <h1 class="text-2xl sm:text-5xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-[#fffbeb] via-[#f3e5ab] to-[#d4af37] drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] mb-1 sm:mb-2 leading-tight">
+                    孤島洋館からの脱出
+                </h1>
+                <p class="text-base sm:text-2xl text-[#f3e5ab] tracking-[0.22em] mb-2 font-bold">
+                    〜ミス研〜2026
+                </p>
+                <p class="mono-font text-xs sm:text-sm text-[#d4af37]/90 mb-6 sm:mb-8 tracking-widest">
+                    Ver 16
+                </p>
+
+                <div class="flex flex-col items-center justify-center gap-3">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button id="btn-title-start" onclick="startNewGame()" class="w-56 sm:w-64 py-3 sm:py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#8c6b1f] via-[#b8860b] to-[#8c6b1f] hover:from-[#a17b24] hover:to-[#ca9510] text-amber-50 font-bold text-sm sm:text-lg tracking-wider border border-[#f3e5ab]/50 shadow-[0_0_25px_rgba(212,175,55,0.4)] transition transform hover:scale-105 active:scale-95">
+                            新規調査開始
+                        </button>
+                        <button id="btn-title-options" onclick="openOptionsModal()" class="w-56 sm:w-48 py-3 sm:py-3.5 px-5 rounded-xl bg-slate-900/90 hover:bg-[#231d14] text-[#f3e5ab] font-bold text-sm sm:text-base tracking-wider border border-[#d4af37]/50 transition active:scale-95">
+                            オプション（設定）
+                        </button>
+                    </div>
+                    <button id="btn-title-endings" onclick="openClearedEndingsModal()" class="hidden w-56 sm:w-72 py-2.5 px-5 rounded-xl bg-[#1a1610]/95 hover:bg-[#2b2316] text-[#f3e5ab] font-bold text-xs sm:text-sm tracking-wider border border-[#d4af37]/60 shadow-lg transition active:scale-95">
+                        クリアしたエンディング
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- [1] オープニングムービー画面 -->
+        <section id="screen-opening" class="hidden w-full h-full relative bg-[#07090e] flex flex-col">
+            <canvas id="op-canvas" class="w-full h-full block"></canvas>
+
+            <div class="absolute top-2.5 left-3 right-3 flex justify-between items-center z-20">
+                <span class="px-2.5 py-0.5 rounded bg-black/75 border border-[#d4af37]/50 text-[10px] sm:text-xs text-[#d4af37] tracking-widest">
+                    PROLOGUE
+                </span>
+                <button id="btn-op-skip" onclick="skipOpening()" class="px-3 py-1 rounded-lg bg-slate-900/90 hover:bg-[#33291b] border border-[#d4af37]/50 text-[11px] sm:text-xs text-[#f3e5ab] shadow-lg transition">
+                    スキップ ⏭
+                </button>
+            </div>
+
+            <div class="absolute bottom-2.5 left-2.5 right-2.5 sm:left-6 sm:right-6 z-20 bg-[#0d111a]/92 border border-[#d4af37]/60 rounded-xl p-2.5 sm:p-4 backdrop-blur-md shadow-2xl">
+                <div class="flex items-center justify-between mb-1">
+                    <span id="op-speaker" class="text-[11px] sm:text-sm font-bold text-[#d4af37]">モノローグ</span>
+                    <span id="op-progress" class="mono-font text-[10px] sm:text-xs text-slate-400">SCENE 1 / 7</span>
+                </div>
+                <p id="op-subtitle" class="text-xs sm:text-base text-slate-100 leading-relaxed min-h-[3.2em] max-h-[24vh] overflow-y-auto"></p>
+                <div class="flex justify-end mt-2">
+                    <button id="btn-op-next" onclick="nextOpeningScene()" class="px-4 py-1.5 rounded-lg bg-[#9a7216] hover:bg-[#b8860b] text-white text-xs sm:text-sm font-bold transition">
+                        次へ ▶
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- [2] ゲームプレイ画面（全部屋SVG直接ポイント＆クリック） -->
+        <section id="screen-game" class="hidden w-full h-full relative bg-[#0b0e14] flex items-center justify-center">
+            <div id="room-svg-container" class="w-full h-full flex items-center justify-center"></div>
+
+            <!-- Stage 1：4面視点切り替えナビ -->
+            <div id="stage1-nav" class="hidden">
+                <button onclick="rotateStage1View(-1)" aria-label="Left" class="absolute left-1.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-12 sm:w-11 sm:h-14 rounded-xl bg-black/70 hover:bg-[#2a2114]/90 border border-[#d4af37]/50 text-[#f3e5ab] text-lg flex items-center justify-center shadow-lg transition">
+                    ◀
+                </button>
+                <button onclick="rotateStage1View(1)" aria-label="Right" class="absolute right-1.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-12 sm:w-11 sm:h-14 rounded-xl bg-black/70 hover:bg-[#2a2114]/90 border border-[#d4af37]/50 text-[#f3e5ab] text-lg flex items-center justify-center shadow-lg transition">
+                    ▶
+                </button>
+                <div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex gap-1 bg-black/80 px-2.5 py-1 rounded-full border border-[#d4af37]/40">
+                    <button onclick="setStage1View(0)" id="s1-dot-0" class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#b8860b] text-white">北</button>
+                    <button onclick="setStage1View(1)" id="s1-dot-1" class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] text-slate-400">東</button>
+                    <button onclick="setStage1View(2)" id="s1-dot-2" class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] text-slate-400">南</button>
+                    <button onclick="setStage1View(3)" id="s1-dot-3" class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] text-slate-400">西</button>
+                </div>
+            </div>
+
+            <!-- Stage 2 & Stage 3：フロアマップ切替ボタン -->
+            <div id="stage23-nav" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/85 px-3 py-1 rounded-full border border-[#d4af37]/60 shadow-xl backdrop-blur-sm">
+                <button onclick="openMapModal()" class="px-3 py-0.5 rounded-full bg-[#9a7216] hover:bg-[#b8860b] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <span>🗺️</span><span id="btn-map-label">フロアマップ移動</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- [3] 汎用モーダル（ギミック・ミニゲーム・マップ・手帖・オプション・エンディング一覧） -->
+        <div id="modal-overlay" class="hidden absolute inset-0 z-30 bg-black/86 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+            <div id="modal-box" class="bg-[#131722] border-2 border-[#d4af37]/60 rounded-2xl p-3 sm:p-5 shadow-2xl flex flex-col max-h-[94%] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-[#d4af37]/30 pb-2 mb-3 shrink-0">
+                    <h2 id="modal-title" class="text-sm sm:text-lg font-bold text-[#f3e5ab] pr-2">調査詳細</h2>
+                    <button id="btn-modal-close" onclick="closeModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-600">
+                        ✕ 閉じる
+                    </button>
+                </div>
+                <div id="modal-body" class="text-xs sm:text-sm text-slate-200 space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- [4] クリア画面（第1画面） / エンディング画面（第2画面） / タイムアップ画面 -->
+        <div id="result-overlay" class="hidden absolute inset-0 z-40 bg-black/94 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <div id="result-box" class="max-w-xl w-full bg-gradient-to-b from-[#171c29] to-[#0b0e14] border-2 border-[#d4af37]/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_55px_rgba(212,175,55,0.3)] my-auto">
+                <div id="result-icon" class="text-3xl sm:text-4xl mb-2 text-center">🚪✨</div>
+                <h2 id="result-title" class="text-lg sm:text-2xl font-bold text-[#f3e5ab] mb-3 text-center">結果</h2>
+                <div id="result-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4"></div>
+                <div id="result-actions" class="flex flex-col gap-2"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 下部フッター（メッセージログ ＆ インベントリ） -->
+    <footer id="game-footer" class="hidden shrink-0 w-full max-w-6xl grid grid-cols-1 md:grid-cols-12 gap-1.5 sm:gap-2">
+        <div class="md:col-span-7 bg-[#11151f]/95 border border-[#d4af37]/40 rounded-xl px-3 py-2 shadow-lg flex flex-col justify-between min-h-[62px] sm:min-h-[76px]">
+            <div class="flex items-center justify-between mb-0.5">
+                <span class="text-[10px] font-bold tracking-widest text-[#d4af37]/80">INVESTIGATION LOG</span>
+            </div>
+            <p id="message-box" class="text-xs sm:text-sm text-[#f3e5ab] leading-snug max-h-[3.8em] overflow-y-auto">
+                観察眼と調査内容から謎を解こう。
+            </p>
+        </div>
+
+        <div class="md:col-span-5 bg-[#11151f]/95 border border-[#d4af37]/40 rounded-xl px-3 py-2 shadow-lg flex flex-col justify-between min-h-[54px] sm:min-h-[76px]">
+            <div class="flex items-center justify-between mb-1">
+                <span id="inv-header" class="text-[10px] font-bold tracking-widest text-[#d4af37]/80">INVENTORY（クリックで詳細）</span>
+                <span id="selected-item-badge" class="text-[10px] text-[#f3e5ab] truncate max-w-[45%]"></span>
+            </div>
+            <div id="inventory-grid" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. 多言語データ辞書（日本語・英語・簡体字中国語）
+        // ※タイトルロゴおよび Ver 16 のみ常に日本語固定
+        // =========================================================================
+        const I18N = {
+            ja: {
+                titleStart: '新規調査開始',
+                titleOptions: 'オプション（設定）',
+                titleEndings: 'クリアしたエンディング',
+                endingsModalTitle: '🏆 クリアしたエンディング',
+                endingsProgress: '達成状況: ',
+                endingsComplete: '★ コンプリート！全4種のエンディングを達成しました',
+                endingsUnknown: '？？？',
+                endingsTimeLabel: 'TIME',
+                endingsOverHour: '1時間以上',
+                endingsEmptyNote: '4種（ランクS・A・B・C）すべてに到達するとコンプリートになります。',
+                optTitle: '⚙️ オプション（言語設定）',
+                optDesc: '表示言語を選択してください。選択した瞬間にゲーム全体へ反映されます。',
+                confirmTitleHeader: '確認',
+                confirmTitleMsg: 'タイトル画面に戻りますか？進行中のデータは失われます。',
+                confirmYes: 'タイトルへ戻る',
+                confirmNo: 'キャンセル',
+                rotateTitle: '縦画面専用です',
+                rotateDesc: 'このゲームは縦画面専用です。端末を縦向きにしてお楽しみください。',
+                guide: '観察眼と調査内容から謎を解こう。',
+                memoBtn: '調査手帖',
+                soundOn: '音声 ON',
+                soundOff: '音声 OFF',
+                skip: 'スキップ ⏭',
+                next: '次へ ▶',
+                wakeBtn: '意識を取り戻す',
+                closeBtn: '✕ 閉じる',
+                mapBtn: 'フロアマップ移動',
+                invHeader: 'INVENTORY（クリックで詳細）',
+                invEmpty: '所持品はありません',
+                selectedPrefix: '選択中: ',
+                wallNames: ['閉ざされた客室（北壁）', '閉ざされた客室（東壁）', '閉ざされた客室（南壁）', '閉ざされた客室（西壁）'],
+                wallShort: ['北', '東', '南', '西'],
+                rooms2F: {
+                    hall_2f: '2階 中央廊下',
+                    guest_201: '2階 201号室（客間）',
+                    guest_202: '2階 202号室（客間）',
+                    guest_203: '2階 203号室（客間）',
+                    guest_204: '2階 204号室（客間）',
+                    repair_2f: '2階 機械修理場'
+                },
+                rooms1F: {
+                    entrance_1f: '1階 正面玄関ホール',
+                    parlor_1f: '1階 応接間',
+                    kitchen_1f: '1階 厨房',
+                    bath_1f: '1階 浴室',
+                    shower_1f: '1階 シャワー室',
+                    boiler_1f: '1階 ボイラー室',
+                    small_1f: '1階 調律・オルゴール小部屋',
+                    sealed_door: '1階 最奥・開かずの扉'
+                },
+                rooms3: {
+                    underground_hall: '地下通路（階段下）',
+                    underground_game: '地下遊戯室',
+                    underground_archive: '地下資料室',
+                    underground_secret: '地下の隠し部屋',
+                    underground_secret_locked: '地下の隠し部屋（施錠中）',
+                    chest_room: '2階 204号室（封印の宝箱）'
+                },
+                mapTitle2: '🗺️ 洋館フロアマップ',
+                mapFloor2: '■ 2階フロア',
+                mapFloor1: '■ 1階フロア',
+                mapTitle3: '🗺️ 地下エリア・洋館マップ',
+                memoModalTitle: '📖 調査手帖',
+                memoEmpty: 'まだ記録された情報はありません。',
+                items: {
+                    s1_note: { name: '古びた羊皮紙', desc: '「刻まれし時を東の盤面に示し、緑の灯のみを沈め残る三つの灯を掲げよ」と記されている。' },
+                    s1_watch: { name: '止まった懐中時計', desc: '健太の手元から見つけた銀の懐中時計。短針は三つ目の刻み、長針は一巡りの手前に四半の余白を残す刻で止まっている。' },
+                    s2_key: { name: '真鍮のゼンマイ鍵', desc: '修理場の工具箱の奥に落ちていた、小さな真鍮製の金属片。先端に細かな溝が刻まれている。' },
+                    s2_misaki_diary: { name: '美咲の合宿ノート', desc: '金曜17:30霧ヶ島着・水曜朝便確認。備品：懐中電灯3、予備電池、方位磁針、カメラ、救急箱、携帯食料。黒崎部長は1階応接間と玄関、健太は配電盤とボイラー室担当。民俗学メモ：沿岸部の旧家と灯台の伝承、祭礼具の記録。島の近況：約3か月前、若い女性が洋館滞在中に消息を絶った噂。個人メモ：左利きだから万年筆で縦書きすると袖がインクで汚れる。腕時計も右腕に着けているのに机の角によくぶつけてしまう。帰りの船の前に灯台跡を撮影する予定。' },
+                    s3_frag1: { name: '文字断片 I', desc: 'クイズ筐体から排出された金属プレート。「I ＝ B」と刻印されている。' },
+                    s3_frag2: { name: '文字断片 II', desc: '神経衰弱盤の裏から出てきた金属プレート。「II ＝ E」と刻印されている。' },
+                    s3_frag3: { name: '文字断片 III', desc: '記憶電子回路から取り出した金属プレート。「III ＝ H」と刻印されている。' },
+                    s3_secret_file: { name: '美咲の計画書と薬瓶', desc: '地下の隠し部屋で発見した証拠一式。約3か月前の行方不明女性の遺体を身代わりにする計画、眠り薬の調合メモ、部員たちを閉じ込める手順が綴られている。' }
+                },
+                opening: [
+                    { speaker: 'モノローグ', text: '大学のミステリー研究会に所属する俺は、悪天候による交通機関の乱れで集合に遅れ、ひとり遅れて連絡船に乗り込んだ。', bg: 'sea' },
+                    { speaker: 'モノローグ', text: '霧の立ち込める孤島・霧ヶ島の船着き場に到着したのは、金曜日の夕暮れだった。老船長は「次の水曜日の朝に迎えに来る」と言い残し、船を出した。', bg: 'captain' },
+                    { speaker: '黒崎 誠（部長）', text: '「おお、やっと着いたか！連絡が途絶えていたから心配していたぞ。さあ中へ入れ、健太も美咲も先に館へ入って調査を始めている」', bg: 'reunion' },
+                    { speaker: '健太（機械工学担当）', text: '「いやあ、この洋館は電気設備もボイラーも相当古いみたいでね。俺がさっきから配線と時計の仕組みを調べていたところなんだ」', bg: 'reunion' },
+                    { speaker: '美咲（民俗学担当）', text: '「それより聞いて。この島には不気味な噂があるの。約3か月前、この洋館を訪れた若い女性が行方不明になった事件が起きているんですって……」', bg: 'reunion' },
+                    { speaker: 'モノローグ', text: '4人で言葉を交わしながら客室のソファに腰を下ろした瞬間、長旅の疲労と部屋の暖かさで急激に眠気が襲い、俺は意識を手放した——。', bg: 'sleep' },
+                    { speaker: 'モノローグ', text: '……冷たい空気で目を覚ますと、周囲は四方を壁に囲まれた薄暗い客室だった。仲間の姿はなく、扉には外から鍵が掛けられている。', bg: 'wake' }
+                ],
+                quizzes: [
+                    { q: 'この洋館が建つ孤島の名前は？', choices: ['霧ヶ島', '月影島', '黒潮島'], ans: 0 },
+                    { q: '主人公が島に到着してから、老船長が迎えに来るのは何日後か？', choices: ['3日後', '5日後', '7日後'], ans: 1 },
+                    { q: 'ミステリー研究会の部長の名前は？', choices: ['黒崎誠', '健太', '霧島蓮'], ans: 0 },
+                    { q: 'ミステリー研究会で機械工学が得意だったメンバーは？', choices: ['美咲', '黒崎誠', '健太'], ans: 2 },
+                    { q: 'ミステリー研究会で民俗学を担当していたメンバーは？', choices: ['美咲', '健太', '黒崎誠'], ans: 0 },
+                    { q: '最初の客室で息絶えていたメンバーは誰か？', choices: ['黒崎誠', '美咲', '健太'], ans: 2 },
+                    { q: '1階の正面玄関から脱出できなかった理由は？', choices: ['鉄鎖と溶接された南京錠で封鎖されていた', '外が断崖絶壁だった', '電子パスワードが不明だった'], ans: 0 },
+                    { q: '客室の振り子時計と健太の懐中時計が止まっていた時刻は？', choices: ['2時30分', '3時45分', '4時15分'], ans: 1 },
+                    { q: '今回の孤島での合宿の目的は何か？', choices: ['古い洋館と島の伝承の調査', '宝探しの競技会', '天体観測の合宿'], ans: 0 },
+                    { q: '洋館に到着した際、美咲が語ったこの島の不気味な事件とは？', choices: ['約3か月前に洋館を訪れた若い女性が行方不明になった事件', '船が二度と戻らなくなる噂', '地下に黄金が眠る噂'], ans: 0 }
+                ],
+                ranks: {
+                    S: '真相解明・名探偵（TRUE DETECTIVE）',
+                    A: '悲劇の目撃者（WITNESS）',
+                    B: '孤島の生還者（INVESTIGATOR）',
+                    C: '迷える生還者（SURVIVOR）'
+                },
+                ui: {
+                    s1WakeLog: '見知らぬ客室で目を覚ました。観察眼と調査内容から謎を解こう。',
+                    s1ClockLog: '古びた振り子時計だ。短針は三つ目の刻み、長針は一巡りの手前に四半の余白を残す刻で止まっている。',
+                    s1NoteGot: '机の上から「古びた羊皮紙」を入手した。',
+                    s1DeskEmpty: '重厚なオーク材の書斎机だ。引き出しは固く閉じている。',
+                    s1Kenta1: '床に倒れているのは研究会の健太だ……すでに息絶えている。手元から「止まった懐中時計」を見つけた。',
+                    s1Kenta2: '健太の遺体を詳しく調べた。外傷や争った形跡はなく眠るように倒れており、薬物の可能性が疑われる。ポケットには機械修理のメモや部活の所持品が残されていた。',
+                    s1Kenta3: '健太の遺体だ。安らかな寝顔のまま冷たくなっている……。',
+                    s1Window: '濃霧が窓の外を覆っている。太い鉄格子が嵌められており、外へは出られない。',
+                    s1Fireplace: '冷え切った大理石の暖炉だ。灰の中に燃え残った紙片があるが、判読できない。',
+                    s1DoorLocked: '扉には重厚な錠が掛かっている。扉上部の2つの灯が両方緑にならなければ開かないようだ。',
+                    s1CodeTitle: '東壁の4桁暗号盤',
+                    s1CodeExec: '解除を実行',
+                    s1CodeOk: 'カチャリ……暗号盤のロックが解除された。',
+                    s1CodeLocked: 'この暗号盤はすでに解錠されている。',
+                    s1CodeNg: 'ブザー音が鳴り響いた。数字が違っていたため、盤面はリセットされた。',
+                    s1LampOk: '壁の奥で重いロックが外れるような音が響いた……',
+                    s1LampToggle: 'ランプの灯りを切り替えた。',
+                    s1ClearTitle: '客室からの脱出成功',
+                    s1ClearDesc: '閉ざされた客室の扉を押し開けると、そこは洋館の2階廊下だった。<br>残る仲間である部長の黒崎と美咲の行方を追いながら、1階に立ちはだかる「開かずの扉」を突破しなければならない。',
+                    s1ClearBtn: '2階廊下へ進む',
+                    s2StartLog: '2階の廊下に出た。フロアマップで館内を探索しよう。',
+                    s2HallLog: '2階には4つの客間と機械修理場、1階には玄関・応接間・水回り・小部屋・開かずの扉がある。',
+                    s201Title: '📓 201号室：美咲の荷物と合宿ノート',
+                    s201Body: '<p class="text-[#d4af37] font-bold">合宿日程・備忘録メモ</p><p>・金曜17:30 霧ヶ島着。船長への帰路確認（水曜朝便）。</p><p>・備品リスト：懐中電灯3本、予備乾電池、方位磁針、記録用カメラ、救急箱、携帯食料。</p><p>・黒崎部長は1階応接間と玄関周辺の記録を担当。健太は配電盤とボイラー室の点検予定。</p><p>・民俗学メモ：沿岸部の集落に伝わる旧家と灯台の言い伝え、古い祭礼具の記録。</p><p>・島の近況メモ：約3か月前、霧ヶ島へ渡った若い女性が洋館滞在中に消息を絶った事件が地元で噂になっている。</p><p>・個人メモ：左利きだから万年筆で縦書きすると袖がインクで汚れる。腕時計も右腕に着けているのに、机の角によくぶつけてしまう。</p><p>・帰りの連絡船に乗る前に、船着き場近くの灯台跡も撮影しておくこと。</p>',
+                    s201Log: '美咲の荷物と合宿ノートを調べた。雑多なスケジュールや調査メモがびっしりと書き込まれている。',
+                    s202BodyLog: '床に女性の遺体が横たわっている……背格好も服装も、行方不明の美咲にそっくりだ。まさか美咲なのか……？',
+                    s202DetailLog: '遺体の手首と所持品を調べた。腕時計は左腕に着けられており、首元には約3か月前に行方不明になった女性の遺留品と一致する銀のペンダントと髪留めが残っていた……。',
+                    s203Log: '譜面台の上には色褪せた白紙の五線紙が置かれているだけで、音符は何も書かれていない。',
+                    s204Log: '壁には古い天体図のタペストリーが掛かっている。',
+                    s204ChestLog: '封印された黄金の宝箱が置かれている。今はまだ錠前が固く閉ざされている。',
+                    s2RepairKurosaki: '部長の黒崎が倒れている……すでに冷たくなっている。傍らに「開かずの扉は音と旋律の二重封印」と走り書きがある。',
+                    s2RepairKey: '工具箱の奥から「真鍮のゼンマイ鍵」を見つけた。',
+                    s2RepairBox: 'スパナや歯車が散乱する工具箱だ。',
+                    s2EntranceLog: '太い鉄鎖と溶接された南京錠で物理的に封鎖されている。ここからは脱出できない。',
+                    s2ClockLog: '柱時計の振り子を揺らすと、重々しい鐘の音が館内に響き渡った……。',
+                    s2KitchenLog: '長年使われていない厨房だ。埃をかぶった大鍋と銀食器が並んでいる。',
+                    s2BathLog: '蛇口の栓をひねると、静まり返った浴室に水滴の落ちる音が反響した……。',
+                    s2ShowerLog: '曇りガラスのシャワーブースだ。水道の元栓が閉まっており、水は一滴も出ない。',
+                    s2BoilerLog: 'ボイラーの弁を回すと、鉄管を叩くような鋭い蒸気音が鳴り響いた……。',
+                    s2MusicNoKey: '卓上オルゴールがあるが、ゼンマイを巻く鍵穴が空いている。',
+                    s2MusicNeedReady: '手持ちの金属片をそのままでは差し込めない。一度手元で形や向きを確かめる必要がありそうだ。',
+                    s2MusicKeyReady: '手元の「真鍮のゼンマイ鍵」を確かめ、差し込める状態にした。',
+                    s2MusicOk: 'ゼンマイ鍵を差し込んで回すと、澄んだ旋律が静かに流れ出した……。',
+                    s2PianoTitle: '🎹 グランドピアノ',
+                    s2PianoOk: 'ピアノの奥で重厚な歯車が噛み合い、第一の封印が解かれた。',
+                    s2PianoNg: '不協和音が響き、鍵盤がリセットされた。',
+                    s2SealTitle: '🚪 開かずの扉 - 二重封印機構',
+                    s2SealMelody: '旋律封印：',
+                    s2SealPressure: '圧力封印：',
+                    s2Unlocked: '解除済み',
+                    s2Locked: '未解除',
+                    s2ValveBtn: '圧力弁を確定する',
+                    s2ValveOk: '圧力弁のロックが外れた。あとはもう一つの封印を解けば扉が開くはずだ。',
+                    s2ValveLocked: '圧力封印はすでに解除されている。',
+                    s2ValveNg: '蒸気が逆流し、圧力ダイヤルがリセットされた。',
+                    s2ClearTitle: '開かずの扉 突破 — 地下へ',
+                    s2ClearDesc: '重厚な鉄扉が地響きとともに開き、地下へと続く石階段が現れた。<br>冷たい空気の漂う階段を降り、地下エリアへと進む……。',
+                    s2ClearBtn: '地下へ降りる',
+                    s3StartLog: '階段を降り、地下通路に辿り着いた。地下遊戯室・地下資料室・2階204号室へ移動できる。',
+                    s3Hall1: '地下通路からは「地下遊戯室」と「地下資料室」へ通じており、階段を上れば2階204号室へ戻れる。',
+                    s3Hall2: '「遊戯の間に三つの断片、資料の間の奥に閉ざされし戸あり」と刻まれている。',
+                    s3AltarLog: '石碑に「三つの遊技より得しI・II・IIIの文字を、アルファベット順にてそれぞれ二つ先へと進めよ。真の三文字が2階204号室の宝箱を開く」と刻まれている。',
+                    s3ArchiveLog: '約3か月前の霧ヶ島行方不明事件に関する新聞記事や調査資料が並んでいる。誰かが最近読み返した形跡がある……。',
+                    s3SecretTitle: '🗂️ 地下の隠し部屋：発見された計画書',
+                    s3SecretBody: '<p class="text-[#d4af37] font-bold">発見された資料の内容</p><p>・美咲の筆跡で綴られたノートには、約3か月前に霧ヶ島で起きた行方不明事件を模倣して部員たちを館に閉じ込め、眠り薬を用いて始末する計画が詳細に記されていた。</p><p>・さらに、約3か月前に行方不明になった女性の遺体に自身の服を着せて202号室に配置し、自分が犠牲になったように見せかけて水曜日の朝に逃亡する偽装手順まで記されている。</p>',
+                    s3SecretLog: '地下の隠し部屋で「美咲の計画書と薬瓶」を発見した。すべての真相がここに記されている……。',
+                    s3QuizTitle: '❓ クイズ3問正解せよ',
+                    s3QuizOk: 'クイズ筐体を攻略し、「文字断片 I」を入手した。',
+                    s3QuizNg: '不正解。クイズ筐体がリセットされた。',
+                    s3MemTitle: '🃏 神経衰弱盤',
+                    s3MemOk: '神経衰弱盤を攻略し、「文字断片 II」を入手した。',
+                    s3SimonTitle: '⚡ 記憶電子回路',
+                    s3SimonWait: '発光パターンを記憶中…',
+                    s3SimonGo: '同じ順番で入力せよ',
+                    s3SimonOk: '記憶電子回路を攻略し、「文字断片 III」を入手した。',
+                    s3SimonNg: '回路がショートした。順番が違っているようだ。',
+                    s3SwitchTitle: '🔐 隠し扉の連動スイッチ',
+                    s3SwitchReset: 'リセット',
+                    s3SwitchOk: '重厚な石壁がスライドし、奥にある「地下の隠し部屋」への扉が開いた。',
+                    s3ChestTitle: '👑 2階 204号室 - 封印の宝箱',
+                    s3ChestBtn: '宝箱の封印を解く',
+                    s3ChestNg: '錠前は微動だにしない。文字盤は初期位置へと戻った。',
+                    timeUpTitle: 'TIME UP - 調査失敗',
+                    timeUp1: '制限時間が経過し、濃霧が部屋の隙間から流れ込んできた……。<br>意識が遠のき、再び客室の床で目を覚ます。',
+                    timeUpBtn1: '客室で目を覚ます',
+                    timeUp2: '制限時間が経過した。開かずの扉の歯車が完全に焼き付き、館の奥から不気味な足音が迫ってくる……。',
+                    timeUpBtn2: '2階廊下からやり直す',
+                    timeUp3: '制限時間が経過した。地下の祭壇が閉ざされ、洋館の出口は永遠に失われた……。',
+                    timeUpBtn3: '地下通路からやり直す',
+                    clearTitleS: 'END - 霧の向こうの真実',
+                    clearTitleNormal: 'END - 消えたミステリー研究会',
+                    clearDesc: '封印された黄金の宝箱の中から現れた「正面玄関のマスターキー」を手にしたあなたは、1階ホールへと駆け降りた。<br>重厚な鉄鎖と溶接南京錠の錠前を外し、濃霧の立ち込める館から外へと飛び出した——。',
+                    clearTimeLabel: 'クリア時間',
+                    clearCorpseLabel: '遺体発見数',
+                    clearNextBtn: '結末を見届ける',
+                    endBodyS: '<p class="text-slate-200 leading-relaxed">202号室に横たわっていた女性の遺体は、約3か月前にこの島で行方不明になった女性の遺体を偽装した身代わりだった。<br>生粋の左利きで右腕に腕時計を着ける美咲の習慣と遺体の矛盾、そして地下の隠し部屋で手に入れた計画書と薬瓶が、その偽装工作を決定的に暴き出したのだ。</p><p class="text-[#f3e5ab] leading-relaxed font-semibold mt-3">「気づいていたのね……そう、すべて私が仕組んだことよ」<br>迎えの連絡船が到着する水曜日の朝、船着き場へ逃亡しようとしていた真犯人・美咲の前にあなたは立ち塞がった。約3か月前の行方不明事件を模倣して部員たちを陥れた彼女の犯行は完全に暴かれ、霧ヶ島の悲劇は白日の下に晒された——。</p>',
+                    endBodyNormal: '<p class="text-slate-200 leading-relaxed">濃霧の立ち込める水曜日の朝、あなたは迎えに現れた連絡船へと駆け込み、ひとり霧ヶ島から生還した。<br>しかし、館の中で何が起きていたのか、その全貌を解き明かすことはできなかった。</p><p class="text-red-300 leading-relaxed font-semibold mt-3">後日、警察の捜索によって洋館内から仲間たちの遺体が収容され、結果としてミステリー研究会のメンバーは全員命を落としてしまったと結論づけられた。<br>霧ヶ島の洋館に潜んでいた真の黒幕は、今も深い霧の向こうに消えたままである——。</p>',
+                    backTitleBtn: 'タイトル画面へ戻る'
+                }
+            },
+            en: {
+                titleStart: 'New Investigation',
+                titleOptions: 'Options',
+                titleEndings: 'Cleared Endings',
+                endingsModalTitle: '🏆 Cleared Endings',
+                endingsProgress: 'Progress: ',
+                endingsComplete: '★ Complete! All 4 endings discovered.',
+                endingsUnknown: '???',
+                endingsTimeLabel: 'TIME',
+                endingsOverHour: 'Over 1 hour',
+                endingsEmptyNote: 'Reach all 4 endings (Rank S, A, B, and C) to complete the record.',
+                optTitle: '⚙️ Options (Language)',
+                optDesc: 'Choose display language. Changes apply immediately.',
+                confirmTitleHeader: 'Confirm',
+                confirmTitleMsg: 'Return to the title screen? Current progress will be lost.',
+                confirmYes: 'Return to Title',
+                confirmNo: 'Cancel',
+                rotateTitle: 'Portrait Mode Only',
+                rotateDesc: 'This game is designed for portrait mode. Please rotate your device vertically.',
+                guide: 'Observe carefully and deduce the truth from your findings.',
+                memoBtn: 'Case Notes',
+                soundOn: 'Sound ON',
+                soundOff: 'Sound OFF',
+                skip: 'Skip ⏭',
+                next: 'Next ▶',
+                wakeBtn: 'Regain Consciousness',
+                closeBtn: '✕ Close',
+                mapBtn: 'Floor Map',
+                invHeader: 'INVENTORY (Click for details)',
+                invEmpty: 'No items',
+                selectedPrefix: 'Selected: ',
+                wallNames: ['Locked Guest Room (North)', 'Locked Guest Room (East)', 'Locked Guest Room (South)', 'Locked Guest Room (West)'],
+                wallShort: ['N', 'E', 'S', 'W'],
+                rooms2F: {
+                    hall_2f: '2F Central Corridor',
+                    guest_201: '2F Room 201',
+                    guest_202: '2F Room 202',
+                    guest_203: '2F Room 203',
+                    guest_204: '2F Room 204',
+                    repair_2f: '2F Machine Repair Room'
+                },
+                rooms1F: {
+                    entrance_1f: '1F Main Entrance Hall',
+                    parlor_1f: '1F Parlor',
+                    kitchen_1f: '1F Kitchen',
+                    bath_1f: '1F Bathroom',
+                    shower_1f: '1F Shower Room',
+                    boiler_1f: '1F Boiler Room',
+                    small_1f: '1F Music Box Room',
+                    sealed_door: '1F Sealed Door'
+                },
+                rooms3: {
+                    underground_hall: 'Underground Passage',
+                    underground_game: 'Underground Game Room',
+                    underground_archive: 'Underground Archive',
+                    underground_secret: 'Hidden Underground Chamber',
+                    underground_secret_locked: 'Hidden Chamber (Locked)',
+                    chest_room: '2F Room 204 (Sealed Chest)'
+                },
+                mapTitle2: '🗺️ Mansion Floor Map',
+                mapFloor2: '■ 2nd Floor',
+                mapFloor1: '■ 1st Floor',
+                mapTitle3: '🗺️ Underground & Mansion Map',
+                memoModalTitle: '📖 Case Notes',
+                memoEmpty: 'No clues recorded yet.',
+                items: {
+                    s1_note: { name: 'Old Parchment', desc: 'It reads: "Show the frozen hour upon the eastern dial, extinguish only the green flame, and raise the remaining three."' },
+                    s1_watch: { name: 'Stopped Pocket Watch', desc: 'A silver pocket watch found beside Kenta. The hour hand rests on the third mark, and the minute hand stops a quarter short of a full turn.' },
+                    s2_key: { name: 'Brass Winding Key', desc: 'A small brass metal piece found deep inside the repair room toolbox. Fine grooves are carved into its tip.' },
+                    s2_misaki_diary: { name: "Misaki's Camp Notebook", desc: 'Fri 17:30 arrive Kirigashima; Wed morning ferry. Supplies: 3 flashlights, batteries, compass, camera, first-aid kit, rations. Kurosaki covers 1F parlor & entrance; Kenta covers wiring & boiler. Folklore notes: coastal lighthouse legends and relics. Local rumor: a young woman vanished here about 3 months ago. Personal note: being left-handed smudges my sleeve writing vertically, and I keep banging the wristwatch on my right wrist against desks. Plan to photograph the lighthouse before departing.' },
+                    s3_frag1: { name: 'Letter Fragment I', desc: 'A metal plate dispensed by the quiz machine, engraved with "I = B".' },
+                    s3_frag2: { name: 'Letter Fragment II', desc: 'A metal plate from the card board, engraved with "II = E".' },
+                    s3_frag3: { name: 'Letter Fragment III', desc: 'A metal plate from the memory circuit, engraved with "III = H".' },
+                    s3_secret_file: { name: "Misaki's Plan & Vial", desc: 'Evidence from the hidden chamber: a sleeping drug vial and detailed notes on staging a body double using the victim who vanished about three months ago.' }
+                },
+                opening: [
+                    { speaker: 'Monologue', text: 'As a member of the university Mystery Research Club, severe weather delayed my train, forcing me to board the ferry alone.', bg: 'sea' },
+                    { speaker: 'Monologue', text: 'I arrived at the pier of fog-shrouded Kirigashima on Friday evening. The old captain told me he would return on Wednesday morning, then sailed away.', bg: 'captain' },
+                    { speaker: 'Makoto Kurosaki (President)', text: '"You finally made it! We were worried when we lost contact. Come inside—Kenta and Misaki are already investigating the mansion."', bg: 'reunion' },
+                    { speaker: 'Kenta (Mechanical Engineering)', text: '"The electrical wiring and boiler in this old mansion are ancient. I have been examining the clockwork and circuits since we arrived."', bg: 'reunion' },
+                    { speaker: 'Misaki (Folklore Studies)', text: '"Listen to this—there is an eerie rumor here. About three months ago, a young woman visiting this mansion vanished without a trace..."', bg: 'reunion' },
+                    { speaker: 'Monologue', text: 'The moment we sat on the parlor sofa talking, exhaustion from the long journey overwhelmed me and I drifted into a deep sleep...', bg: 'sleep' },
+                    { speaker: 'Monologue', text: '...I awoke to freezing air inside a dimly lit guest room. My friends were gone, and the door was locked from the outside.', bg: 'wake' }
+                ],
+                quizzes: [
+                    { q: 'What is the name of the isolated island where this mansion stands?', choices: ['Kirigashima', 'Tsukikagejima', 'Kuroshiojima'], ans: 0 },
+                    { q: 'How many days after arrival will the old captain return?', choices: ['3 days later', '5 days later', '7 days later'], ans: 1 },
+                    { q: 'Who is the president of the Mystery Research Club?', choices: ['Makoto Kurosaki', 'Kenta', 'Ren Kirishima'], ans: 0 },
+                    { q: 'Which member specialized in mechanical engineering?', choices: ['Misaki', 'Makoto Kurosaki', 'Kenta'], ans: 2 },
+                    { q: 'Which member specialized in folklore studies?', choices: ['Misaki', 'Kenta', 'Makoto Kurosaki'], ans: 0 },
+                    { q: 'Which member was found dead in the first guest room?', choices: ['Makoto Kurosaki', 'Misaki', 'Kenta'], ans: 2 },
+                    { q: 'Why could you not escape through the 1F main entrance?', choices: ['Sealed with heavy iron chains and a welded padlock', 'A sheer cliff lay outside', 'An electronic passcode was missing'], ans: 0 },
+                    { q: 'At what time were the pendulum clock and pocket watch stopped?', choices: ['2:30', '3:45', '4:15'], ans: 1 },
+                    { q: 'What was the purpose of the club trip to the island?', choices: ['Investigating the old mansion and island rumors', 'A treasure hunt competition', 'Astronomical observation'], ans: 0 },
+                    { q: 'What eerie incident did Misaki mention upon arrival?', choices: ['A young woman vanished here about three months ago', 'Ships never return from the island', 'Gold is buried beneath the cellar'], ans: 0 }
+                ],
+                ranks: {
+                    S: 'TRUE DETECTIVE',
+                    A: 'WITNESS OF TRAGEDY',
+                    B: 'ISLAND INVESTIGATOR',
+                    C: 'WANDERING SURVIVOR'
+                },
+                ui: {
+                    s1WakeLog: 'You awoke in an unfamiliar guest room. Observe carefully and deduce the truth.',
+                    s1ClockLog: 'An antique pendulum clock. The hour hand rests on the third mark, and the minute hand stops a quarter short of a full turn.',
+                    s1NoteGot: 'Obtained the "Old Parchment" from the desk.',
+                    s1DeskEmpty: 'A heavy oak study desk. The drawers are tightly shut.',
+                    s1Kenta1: 'Kenta lies motionless on the floor... He is dead. You found a "Stopped Pocket Watch" beside him.',
+                    s1Kenta2: 'You examined Kenta closely. No signs of struggle—he appears to have fallen asleep, suggesting possible sedation. Repair notes remain in his pocket.',
+                    s1Kenta3: 'Kenta lies cold on the floor, his face peaceful as if asleep...',
+                    s1Window: 'Dense fog blankets everything beyond the iron-barred window.',
+                    s1Fireplace: 'A cold marble fireplace. Only illegible charred paper remains.',
+                    s1DoorLocked: 'A heavy lock secures the door. Both lamps above must turn green.',
+                    s1CodeTitle: 'Eastern 4-Digit Symbol Dial',
+                    s1CodeExec: 'Unlock',
+                    s1CodeOk: 'Click... The symbol dial unlocked.',
+                    s1CodeLocked: 'This dial is already unlocked.',
+                    s1CodeNg: 'A harsh buzzer sounds. The digits have reset.',
+                    s1LampOk: 'A heavy unlocking sound echoes from deep within the wall...',
+                    s1LampToggle: 'Toggled the lamp.',
+                    s1ClearTitle: 'Escaped the Guest Room',
+                    s1ClearDesc: 'Pushing open the door, you step out into the 2nd-floor corridor.<br>Search for Kurosaki and Misaki while finding a way past the Sealed Door on the 1st floor.',
+                    s1ClearBtn: 'Enter 2F Corridor',
+                    s2StartLog: 'You stepped into the 2F corridor. Use the Floor Map to explore.',
+                    s2HallLog: 'The 2nd floor houses four guest rooms and a repair workshop; the 1st floor holds the entrance, parlor, baths, boiler, music room, and sealed door.',
+                    s201Title: "📓 Room 201: Misaki's Luggage & Notebook",
+                    s201Body: '<p class="text-[#d4af37] font-bold">Camp Schedule & Notes</p><p>- Fri 17:30: Arrive at Kirigashima. Confirm return ferry (Wednesday morning).</p><p>- Supplies: 3 flashlights, spare batteries, compass, camera, first-aid kit, rations.</p><p>- Kurosaki covers 1F parlor & entrance; Kenta inspects wiring & boiler room.</p><p>- Folklore notes: Old coastal lighthouse legends and ceremonial relics.</p><p>- Local rumor: About three months ago, a young woman visiting this mansion vanished without a trace.</p><p>- Personal note: Being left-handed, my sleeve always gets smudged writing vertically, and I keep banging the wristwatch on my right wrist against desk corners.</p><p>- Take photos of the old lighthouse near the pier before leaving.</p>',
+                    s201Log: "Examined Misaki's luggage and notebook. Dense schedules and notes fill the pages.",
+                    s202BodyLog: 'A woman lies dead on the floor... Her build and outfit look just like Misaki. Could it really be her...?',
+                    s202DetailLog: 'Examining her wrist and belongings, you see a watch on her LEFT wrist, plus a silver pendant and hairpin matching the woman who vanished about three months ago...',
+                    s203Log: 'Only blank, faded staff paper rests on the music stand.',
+                    s204Log: 'An old celestial tapestry hangs on the wall.',
+                    s204ChestLog: 'A sealed golden chest sits here, locked tight.',
+                    s2RepairKurosaki: 'President Kurosaki lies dead... Beside him is a note: "The Sealed Door is bound by sound and melody."',
+                    s2RepairKey: 'Found a "Brass Winding Key" inside the toolbox.',
+                    s2RepairBox: 'A cluttered toolbox filled with wrenches and gears.',
+                    s2EntranceLog: 'Thick iron chains and a welded padlock seal the main doors completely.',
+                    s2ClockLog: 'Swinging the pendulum sends deep chimes echoing through the hall...',
+                    s2KitchenLog: 'A dusty, unused kitchen lined with tarnished pots and silverware.',
+                    s2BathLog: 'Turning the faucet sends water droplets echoing across the quiet bathroom...',
+                    s2ShowerLog: 'A frosted-glass shower stall. The main valve is shut tight.',
+                    s2BoilerLog: 'Turning the boiler valve sends sharp metallic clanks ringing through the pipes...',
+                    s2MusicNoKey: 'A tabletop music box with an empty keyhole for winding.',
+                    s2MusicNeedReady: 'You cannot insert the metal piece as-is. Check its shape and orientation in your belongings first.',
+                    s2MusicKeyReady: 'You inspected the "Brass Winding Key" and readied it for use.',
+                    s2MusicOk: 'Inserting and turning the key releases a clear, delicate melody...',
+                    s2PianoTitle: '🎹 Grand Piano',
+                    s2PianoOk: 'Heavy gears engage inside the piano—the first seal is broken.',
+                    s2PianoNg: 'Discordant notes ring out, resetting the keys.',
+                    s2SealTitle: '🚪 Sealed Door - Dual Lock',
+                    s2SealMelody: 'Melody Seal: ',
+                    s2SealPressure: 'Pressure Seal: ',
+                    s2Unlocked: 'Unlocked',
+                    s2Locked: 'Locked',
+                    s2ValveBtn: 'Confirm Valve Setting',
+                    s2ValveOk: 'The pressure valve unlocked. Break the remaining seal to open the door.',
+                    s2ValveLocked: 'The pressure seal is already unlocked.',
+                    s2ValveNg: 'Steam vents backward—the dials have reset.',
+                    s2ClearTitle: 'Sealed Door Breached — Underground',
+                    s2ClearDesc: 'The massive iron doors grind open, revealing stone stairs descending underground.<br>Chilly air rises as you descend into the basement area...',
+                    s2ClearBtn: 'Descend Underground',
+                    s3StartLog: 'You descended into the underground passage. Explore the game room, archive, and Room 204.',
+                    s3Hall1: 'This passage connects to the Underground Game Room and Archive Room, with stairs back to 2F Room 204.',
+                    s3Hall2: 'Carved in stone: "Three fragments in the game chamber; a sealed door deep within the archives."',
+                    s3AltarLog: 'The stone altar reads: "Advance each letter I, II, and III from the three games two steps forward in alphabetical order. The true three letters unlock the chest in Room 204."',
+                    s3ArchiveLog: 'Clippings and records about the woman who disappeared about three months ago line the shelves—recently disturbed...',
+                    s3SecretTitle: '🗂️ Hidden Chamber: Discovered Plan',
+                    s3SecretBody: '<p class="text-[#d4af37] font-bold">Contents of the Hidden Files</p><p>- Written in Misaki\'s handwriting: a detailed plot to trap the club members, sedate them with sleeping drugs, and mimic the disappearance from about three months ago.</p><p>- It outlines dressing the body of the woman who vanished three months ago in Misaki\'s clothes in Room 202 before escaping on Wednesday morning.</p>',
+                    s3SecretLog: 'Found "Misaki\'s Plan & Vial" in the hidden chamber. The entire truth is laid bare...',
+                    s3QuizTitle: '❓ Answer 3 Questions Correctly',
+                    s3QuizOk: 'Cleared the quiz machine and obtained "Letter Fragment I".',
+                    s3QuizNg: 'Incorrect. The quiz machine has reset.',
+                    s3MemTitle: '🃏 Memory Card Board',
+                    s3MemOk: 'Cleared the card board and obtained "Letter Fragment II".',
+                    s3SimonTitle: '⚡ Memory Circuit',
+                    s3SimonWait: 'Memorize the pattern...',
+                    s3SimonGo: 'Repeat the sequence!',
+                    s3SimonOk: 'Cleared the memory circuit and obtained "Letter Fragment III".',
+                    s3SimonNg: 'Circuit overload. Wrong sequence.',
+                    s3SwitchTitle: '🔐 Hidden Door Switches',
+                    s3SwitchReset: 'Reset',
+                    s3SwitchOk: 'The heavy stone wall slides open, revealing the "Hidden Underground Chamber".',
+                    s3ChestTitle: '👑 2F Room 204 - Sealed Chest',
+                    s3ChestBtn: 'Unseal the Chest',
+                    s3ChestNg: 'The lock does not budge. The dials have reset.',
+                    timeUpTitle: 'TIME UP - Investigation Failed',
+                    timeUp1: 'Time ran out as dense fog seeped into the room...<br>Your consciousness fades, and you wake again on the guest room floor.',
+                    timeUpBtn1: 'Wake in Guest Room',
+                    timeUp2: 'Time ran out. The gears of the Sealed Door jammed shut as eerie footsteps echoed closer...',
+                    timeUpBtn2: 'Retry from 2F Corridor',
+                    timeUp3: 'Time ran out. The underground altar sealed itself forever...',
+                    timeUpBtn3: 'Retry from Underground',
+                    clearTitleS: 'END - Truth Beyond the Fog',
+                    clearTitleNormal: 'END - The Vanished Mystery Club',
+                    clearDesc: 'Taking the Main Entrance Master Key from the golden chest, you raced down to the 1st-floor hall.<br>Unlocking the heavy iron chains and padlock, you burst out into the foggy island air—',
+                    clearTimeLabel: 'Clear Time',
+                    clearCorpseLabel: 'Bodies Found',
+                    clearNextBtn: 'Witness the Ending',
+                    endBodyS: '<p class="text-slate-200 leading-relaxed">The woman in Room 202 was a staged body double—the victim who vanished on this island about three months ago.<br>Misaki\'s left-handed habit of wearing her watch on her right wrist contradicted the corpse, and the plan and vial in the hidden underground chamber proved her deception.</p><p class="text-[#f3e5ab] leading-relaxed font-semibold mt-3">"So you figured it out... Yes, I orchestrated everything."<br>On Wednesday morning as the ferry arrived, you confronted Misaki at the pier. With irrefutable evidence in hand, her scheme was exposed to the light of day—</p>',
+                    endBodyNormal: '<p class="text-slate-200 leading-relaxed">On a fog-shrouded Wednesday morning, you boarded the arriving ferry and escaped Kirigashima alone.<br>Yet the full truth behind the tragedy inside the mansion remained shrouded in mystery.</p><p class="text-red-300 leading-relaxed font-semibold mt-3">Days later, police recovered the bodies of your fellow club members from the mansion, concluding that the entire Mystery Research Club had perished.<br>The true mastermind vanished into the mist—</p>',
+                    backTitleBtn: 'Return to Title'
+                }
+            },
+            zh: {
+                titleStart: '开始新调查',
+                titleOptions: '选项（设置）',
+                titleEndings: '已解锁结局',
+                endingsModalTitle: '🏆 已解锁结局',
+                endingsProgress: '达成进度: ',
+                endingsComplete: '★ 全部达成！已解锁全部4种结局',
+                endingsUnknown: '？？？',
+                endingsTimeLabel: 'TIME',
+                endingsOverHour: '1小时以上',
+                endingsEmptyNote: '达成全部4种结局（S、A、B、C级）后将显示完成标志。',
+                optTitle: '⚙️ 选项（语言设置）',
+                optDesc: '请选择显示语言，选择后立即生效。',
+                confirmTitleHeader: '确认',
+                confirmTitleMsg: '确定要返回标题画面吗？当前进度将会丢失。',
+                confirmYes: '返回标题',
+                confirmNo: '取消',
+                rotateTitle: '仅支持竖屏',
+                rotateDesc: '本游戏仅支持竖屏模式，请将设备竖向放置以继续游玩。',
+                guide: '凭借观察力与调查线索解开谜团。',
+                memoBtn: '调查手记',
+                soundOn: '音效 开',
+                soundOff: '音效 关',
+                skip: '跳过 ⏭',
+                next: '继续 ▶',
+                wakeBtn: '恢复意识',
+                closeBtn: '✕ 关闭',
+                mapBtn: '楼层地图移动',
+                invHeader: 'INVENTORY（点击查看详情）',
+                invEmpty: '暂无持有物品',
+                selectedPrefix: '已选择: ',
+                wallNames: ['封闭的客房（北墙）', '封闭的客房（东墙）', '封闭的客房（南墙）', '封闭的客房（西墙）'],
+                wallShort: ['北', '东', '南', '西'],
+                rooms2F: {
+                    hall_2f: '2楼 中央走廊',
+                    guest_201: '2楼 201室',
+                    guest_202: '2楼 202室',
+                    guest_203: '2楼 203室',
+                    guest_204: '2楼 204室',
+                    repair_2f: '2楼 机械修理室'
+                },
+                rooms1F: {
+                    entrance_1f: '1楼 正门大厅',
+                    parlor_1f: '1楼 会客厅',
+                    kitchen_1f: '1楼 厨房',
+                    bath_1f: '1楼 浴室',
+                    shower_1f: '1楼 淋浴间',
+                    boiler_1f: '1楼 锅炉房',
+                    small_1f: '1楼 八音盒小屋',
+                    sealed_door: '1楼 紧闭之门'
+                },
+                rooms3: {
+                    underground_hall: '地下通道',
+                    underground_game: '地下游戏室',
+                    underground_archive: '地下资料室',
+                    underground_secret: '地下密室',
+                    underground_secret_locked: '地下密室（已上锁）',
+                    chest_room: '2楼 204室（封印宝箱）'
+                },
+                mapTitle2: '🗺️ 洋馆楼层地图',
+                mapFloor2: '■ 2楼区域',
+                mapFloor1: '■ 1楼区域',
+                mapTitle3: '🗺️ 地下区域与洋馆地图',
+                memoModalTitle: '📖 调查手记',
+                memoEmpty: '尚未记录任何信息。',
+                items: {
+                    s1_note: { name: '古老的羊皮纸', desc: '上面写着：“将静止之时示于东面盘面，唯使绿灯沉寂，高举其余三盏明灯。”' },
+                    s1_watch: { name: '停走的怀表', desc: '在健太身旁找到的银质怀表。时针停在第三格刻度，分针停在差一刻钟满圈的位置。' },
+                    s2_key: { name: '黄铜发条钥匙', desc: '在修理室工具箱深处找到的小型黄铜金属件，顶端刻有细密的凹槽。' },
+                    s2_misaki_diary: { name: '美咲的集训笔记', desc: '周五17:30抵达雾之岛，周三早班船返程。物资：手电筒3、电池、指南针、相机、急救箱、干粮。黑崎社长负责1楼会客厅与正门，健太负责电路与锅炉房。民俗学随笔：沿岸旧家与灯台传说。岛上近况：约3个月前年轻女性在洋馆失踪。个人随笔：因为我是左撇子，用钢笔竖写袖口总沾墨水，戴在右手腕的手表也经常撞到桌角。离岛前计划去拍摄灯塔遗址。' },
+                    s3_frag1: { name: '字母碎片 I', desc: '问答机吐出的金属铭牌，刻有“I ＝ B”。' },
+                    s3_frag2: { name: '字母碎片 II', desc: '翻牌盘背面掉出的金属铭牌，刻有“II ＝ E”。' },
+                    s3_frag3: { name: '字母碎片 III', desc: '记忆电路装置中取出的金属铭牌，刻有“III ＝ H”。' },
+                    s3_secret_file: { name: '美咲的计划书与药瓶', desc: '在地下密室发现的证据：安眠药瓶，以及利用约3个月前失踪女性遗体伪装替身、将社员困在馆内的作案计划书。' }
+                },
+                opening: [
+                    { speaker: '独白', text: '身为大学推理研究社成员的我，因恶劣天气导致交通延误而错过了集合时间，独自搭上了迟来的渡轮。', bg: 'sea' },
+                    { speaker: '独白', text: '抵达浓雾弥漫的孤岛“雾之岛”码头时已是周五黄昏。老船长留下“下周三早上再来接你们”便开船离去了。', bg: 'captain' },
+                    { speaker: '黑崎 诚（社长）', text: '“哦，你终于到了！一直联系不上你，大家都很担心。快进来吧，健太和美咲已经先一步进洋馆展开调查了。”', bg: 'reunion' },
+                    { speaker: '健太（机械工学担当）', text: '“这座洋馆的电路和锅炉设备可真够老旧的，我刚才一直在检查线路和挂钟的构造呢。”', bg: 'reunion' },
+                    { speaker: '美咲（民俗学担当）', text: '“比起这个，我听说这座岛上有个诡异的传闻。大约3个月前，曾有一名造访这座洋馆的年轻女性神秘失踪了……”', bg: 'reunion' },
+                    { speaker: '独白', text: '四人一边交谈一边在客厅沙发坐下，长途跋涉的疲惫与室内的暖意瞬间化作强烈的睡意袭来，我失去了意识——。', bg: 'sleep' },
+                    { speaker: '独白', text: '……被冰冷的空气冻醒时，四周已是四面封闭的昏暗客房。同伴们不见踪影，房门也被从外面反锁了。', bg: 'wake' }
+                ],
+                quizzes: [
+                    { q: '这座洋馆所在的孤岛叫什么名字？', choices: ['雾之岛', '月影岛', '黑潮岛'], ans: 0 },
+                    { q: '主角登岛后，老船长将在几天后回来接人？', choices: ['3天后', '5天后', '7天后'], ans: 1 },
+                    { q: '推理研究社的社长叫什么名字？', choices: ['黑崎诚', '健太', '雾岛莲'], ans: 0 },
+                    { q: '推理研究社中擅长机械工学的成员是谁？', choices: ['美咲', '黑崎诚', '健太'], ans: 2 },
+                    { q: '推理研究社中负责民俗学的成员是谁？', choices: ['美咲', '健太', '黑崎诚'], ans: 0 },
+                    { q: '在最初的客房中气绝身亡的成员是谁？', choices: ['黑崎诚', '美咲', '健太'], ans: 2 },
+                    { q: '无法从1楼正门逃脱的原因是什么？', choices: ['被粗铁链与焊死的挂锁物理封锁', '门外是万丈悬崖', '缺少电子密码'], ans: 0 },
+                    { q: '客房摆钟与健太怀表停止的时刻是几点？', choices: ['2点30分', '3点45分', '4点15分'], ans: 1 },
+                    { q: '本次孤岛集训的目的是什么？', choices: ['调查古老洋馆与岛上失踪传闻', '寻宝竞赛', '天文观测集训'], ans: 0 },
+                    { q: '刚抵达洋馆时，美咲提到了这座岛上发生过的什么事件？', choices: ['约3个月前造访洋馆的年轻女性失踪事件', '船只一去不复返的传闻', '地下埋藏黄金的传闻'], ans: 0 }
+                ],
+                ranks: {
+                    S: '真相解明·名侦探（TRUE DETECTIVE）',
+                    A: '悲剧目击者（WITNESS）',
+                    B: '孤岛生还者（INVESTIGATOR）',
+                    C: '迷途生还者（SURVIVOR）'
+                },
+                ui: {
+                    s1WakeLog: '在陌生的客房中醒来。凭借观察力与调查线索解开谜团。',
+                    s1ClockLog: '古老的摆钟。时针停在第三格刻度，分针停在差一刻钟满圈的位置。',
+                    s1NoteGot: '从书桌上获得了“古老的羊皮纸”。',
+                    s1DeskEmpty: '厚重的橡木书桌，抽屉紧闭着。',
+                    s1Kenta1: '倒在地上的是社员健太……已经没有呼吸了。在他手边发现了“停走的怀表”。',
+                    s1Kenta2: '仔细检查了健太的遗体。没有外伤或打斗痕迹，仿佛沉睡般倒下，可能与药物有关。口袋里留有机械修理笔记。',
+                    s1Kenta3: '健太的遗体安详地躺在冰冷的地板上……',
+                    s1Window: '窗外是一片浓雾，粗壮的铁栅栏封死了窗户。',
+                    s1Fireplace: '冰冷的大理石壁炉，灰烬中只有无法辨认的烧焦纸片。',
+                    s1DoorLocked: '房门被锁住了，门上方的两盏指示灯必须全部变绿才能打开。',
+                    s1CodeTitle: '东墙4位符号密码盘',
+                    s1CodeExec: '执行解锁',
+                    s1CodeOk: '咔哒……符号密码盘已解锁。',
+                    s1CodeLocked: '该密码盘已经解锁。',
+                    s1CodeNg: '响起了刺耳的蜂鸣声，数字已重置。',
+                    s1LampOk: '墙壁深处传来了沉重的解锁声……',
+                    s1LampToggle: '切换了台灯的开关。',
+                    s1ClearTitle: '成功逃出客房',
+                    s1ClearDesc: '推开沉重的房门，外面是洋馆的2楼走廊。<br>一边寻找社长黑崎与美咲的下落，一边突破1楼的“紧闭之门”吧。',
+                    s1ClearBtn: '前往2楼走廊',
+                    s2StartLog: '来到了2楼走廊。使用楼层地图探索洋馆吧。',
+                    s2HallLog: '2楼有4间客房与机械修理室，1楼有正门、会客厅、浴室、锅炉房、八音盒小屋与紧闭之门。',
+                    s201Title: '📓 201室：美咲的行李与集训笔记',
+                    s201Body: '<p class="text-[#d4af37] font-bold">集训日程与备忘录</p><p>・周五17:30 抵达雾之岛。向船长确认返程船期（周三早班船）。</p><p>・物资清单：手电筒3支、备用电池、指南针、相机、急救箱、便携干粮。</p><p>・黑崎社长负责1楼会客厅与正门记录；健太负责检查电路与锅炉房。</p><p>・民俗学随笔：沿岸旧家与灯台的传说记录。</p><p>・岛上近况记录：约3个月前，曾有一名来雾之岛的年轻女性在洋馆停留期间失踪。</p><p>・个人随笔：因为我是左撇子，用钢笔竖写时袖口总会沾上墨水，连戴在右手腕上的手表也经常撞到桌角。</p><p>・周三乘船离开前，再去码头附近的灯塔遗址拍几张照片。</p>',
+                    s201Log: '调查了美咲的行李与集训笔记，里面密密麻麻写满了日程与调查杂记。',
+                    s202BodyLog: '地板上躺着一具女性遗体……身材和衣着都与失踪的美咲一模一样。难道真的是美咲……？',
+                    s202DetailLog: '检查了遗体的手腕与随身物品：手表戴在左手腕上，胸前挂着与约3个月前失踪女性遗物相符的银吊坠与发卡……',
+                    s203Log: '谱架上只放着一张褪色的空白五线谱，上面没有任何音符。',
+                    s204Log: '墙上挂着一幅古老的天体图挂毯。',
+                    s204ChestLog: '这里放着一个被封印的黄金宝箱，目前锁得死死的。',
+                    s2RepairKurosaki: '社长黑崎倒在地上气绝身亡……身旁留有字条：“紧闭之门受声音与旋律的双重封印”。',
+                    s2RepairKey: '在工具箱深处找到了“黄铜发条钥匙”。',
+                    s2RepairBox: '散落着扳手与齿轮的工具箱。',
+                    s2EntranceLog: '粗铁链与焊死的挂锁彻底封死了正门，无法从这里逃脱。',
+                    s2ClockLog: '拨动摆钟的钟摆，沉重的钟声在馆内回荡……',
+                    s2KitchenLog: '荒废已久的厨房，摆满了积灰的大锅与银餐具。',
+                    s2BathLog: '拧开水龙头，寂静的浴室里回响起水滴落下的声音……',
+                    s2ShowerLog: '磨砂玻璃淋浴间，总水阀已经完全关闭。',
+                    s2BoilerLog: '转动锅炉阀门，铁管发出了清脆的金属敲击声……',
+                    s2MusicNoKey: '桌上放着八音盒，发条钥匙孔是空的。',
+                    s2MusicNeedReady: '手里的金属片无法直接插入，需要先在随身物品中仔细确认它的形状与方向。',
+                    s2MusicKeyReady: '仔细确认了“黄铜发条钥匙”，已做好使用准备。',
+                    s2MusicOk: '插入发条钥匙并转动，清澈悠扬的旋律缓缓响起……',
+                    s2PianoTitle: '🎹 三角钢琴',
+                    s2PianoOk: '钢琴内部沉重的齿轮咬合，第一重封印解开了。',
+                    s2PianoNg: '响起了不和谐的音符，琴键已重置。',
+                    s2SealTitle: '🚪 紧闭之门 - 双重封印机构',
+                    s2SealMelody: '旋律封印：',
+                    s2SealPressure: '压力封印：',
+                    s2Unlocked: '已解除',
+                    s2Locked: '未解除',
+                    s2ValveBtn: '确认压力阀数值',
+                    s2ValveOk: '压力阀的锁解开了。只要再解开另一重封印，大门就会开启。',
+                    s2ValveLocked: '压力封印已经解除了。',
+                    s2ValveNg: '蒸汽倒流，压力刻度已重置。',
+                    s2ClearTitle: '突破紧闭之门 — 前往地下',
+                    s2ClearDesc: '厚重的铁门伴随着轰鸣缓缓开启，露出了通往地下的石阶。<br>顺着阴冷的石阶向下，进入地下区域……',
+                    s2ClearBtn: '前往地下',
+                    s3StartLog: '走下石阶来到了地下通道。可以前往地下游戏室、地下资料室以及2楼204室。',
+                    s3Hall1: '地下通道连接着“地下游戏室”与“地下资料室”，走上楼梯可返回2楼204室。',
+                    s3Hall2: '石壁上刻着：“游戏之间藏有三枚碎片，资料之间深处有紧闭之门。”',
+                    s3AltarLog: '石碑上刻着：“将三项游艺所得之I、II、III字母，按字母表顺序各自向前推进两位。真正之三字母将开启2楼204室之宝箱。”',
+                    s3ArchiveLog: '书架上摆放着关于约3个月前雾之岛失踪事件的剪报与调查资料，最近似乎有人翻阅过……',
+                    s3SecretTitle: '🗂️ 地下密室：发现的作案计划书',
+                    s3SecretBody: '<p class="text-[#d4af37] font-bold">发现的资料内容</p><p>・以美咲笔迹写成的笔记本中，详细记录了模仿约3个月前雾之岛失踪事件、将社员困在馆内并用安眠药加害的周密计划。</p><p>・计划书中甚至写明了将约3个月前失踪女性的遗体换上美咲的衣服放在202室伪装死亡、自己则在周三早晨乘船逃离的替身诡计。</p>',
+                    s3SecretLog: '在地下密室发现了“美咲的计划书与药瓶”。全部真相都记录在这里……',
+                    s3QuizTitle: '❓ 连续答对3道问题',
+                    s3QuizOk: '攻略了问答机，获得了“字母碎片 I”。',
+                    s3QuizNg: '回答错误，问答机已重置。',
+                    s3MemTitle: '🃏 翻牌配对盘',
+                    s3MemOk: '攻略了翻牌配对盘，获得了“字母碎片 II”。',
+                    s3SimonTitle: '⚡ 记忆电子回路',
+                    s3SimonWait: '正在演示发光顺序…',
+                    s3SimonGo: '请按相同顺序输入',
+                    s3SimonOk: '攻略了记忆电子回路，获得了“字母碎片 III”。',
+                    s3SimonNg: '电路短路，顺序似乎错了。',
+                    s3SwitchTitle: '🔐 暗门联动开关',
+                    s3SwitchReset: '重置',
+                    s3SwitchOk: '厚重的石壁向一侧滑开，露出了通往“地下密室”的入口。',
+                    s3ChestTitle: '👑 2楼 204室 - 封印宝箱',
+                    s3ChestBtn: '解开宝箱封印',
+                    s3ChestNg: '锁芯纹丝不动，文字盘已恢复初始位置。',
+                    timeUpTitle: 'TIME UP - 调查失败',
+                    timeUp1: '时间耗尽，浓雾从门缝涌入房间……<br>意识逐渐模糊，你再次在客房的地板上醒来。',
+                    timeUpBtn1: '在客房醒来',
+                    timeUp2: '时间耗尽，紧闭之门的齿轮彻底卡死，洋馆深处传来诡异的脚步声……',
+                    timeUpBtn2: '从2楼走廊重新开始',
+                    timeUp3: '时间耗尽，地下祭坛彻底封闭，洋馆的出口永远消失了……',
+                    timeUpBtn3: '从地下通道重新开始',
+                    clearTitleS: 'END - 迷雾彼端的真相',
+                    clearTitleNormal: 'END - 消失的推理研究社',
+                    clearDesc: '你从黄金宝箱中取出“正门万能钥匙”，飞奔下楼来到1楼大厅。<br>解开粗重铁链与焊死的挂锁后，你推开大门冲进了浓雾弥漫的岛屿——',
+                    clearTimeLabel: '通关用时',
+                    clearCorpseLabel: '发现遗体数',
+                    clearNextBtn: '见证结局',
+                    endBodyS: '<p class="text-slate-200 leading-relaxed">躺在202室的女性遗体，不过是利用约3个月前在岛上失踪女性的遗体伪装而成的替身。<br>天生左撇子、习惯将手表戴在右手腕的美咲与遗体之间的矛盾，加上地下密室搜出的作案计划书与药瓶，彻底揭穿了她的伪装。</p><p class="text-[#f3e5ab] leading-relaxed font-semibold mt-3">“原来你已经察觉到了……没错，这一切都是我策划的。”<br>周三清晨，当接应的渡轮抵达码头时，你拦住了企图潜逃的真凶美咲。她模仿约3个月前失踪事件陷害社员的罪行被彻底揭露，雾之岛的悲劇终于真相大白——</p>',
+                    endBodyNormal: '<p class="text-slate-200 leading-relaxed">在浓雾笼罩的周三清晨，你独自登上了前来接应的渡轮，逃离了雾之岛。<br>然而，洋馆内部究竟发生了什么，你终究未能揭开全貌。</p><p class="text-red-300 leading-relaxed font-semibold mt-3">数日后，警方在洋馆内发现了其余社员的遗体，最终认定推理研究社全员遇难。<br>隐藏在雾之岛洋馆背后的真正幕后黑手，至今仍消失在深沉的迷雾之中——</p>',
+                    backTitleBtn: '返回标题画面'
+                }
+            }
+        };
+
+        // =========================================================================
+        // 2. Web Audio API 音響合成エンジン（0dBリミッター＆スマホ自動解除）
+        // =========================================================================
+        const SoundEngine = {
+            ctx: null,
+            masterGain: null,
+            compressor: null,
+            enabled: true,
+            bgmInterval: null,
+            bgmStep: 0,
+
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) {
+                            this.ctx = new AudioCtx();
+                            this.masterGain = this.ctx.createGain();
+                            this.masterGain.gain.value = 1.0;
+                            this.compressor = this.ctx.createDynamicsCompressor();
+                            this.compressor.threshold.setValueAtTime(-3, this.ctx.currentTime);
+                            this.compressor.knee.setValueAtTime(6, this.ctx.currentTime);
+                            this.compressor.ratio.setValueAtTime(12, this.ctx.currentTime);
+                            this.compressor.attack.setValueAtTime(0.003, this.ctx.currentTime);
+                            this.compressor.release.setValueAtTime(0.15, this.ctx.currentTime);
+                            this.masterGain.connect(this.compressor);
+                            this.compressor.connect(this.ctx.destination);
+                        }
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                } catch (e) {}
+            },
+
+            getDestination() {
+                return this.masterGain || (this.ctx ? this.ctx.destination : null);
+            },
+
+            toggle() {
+                this.enabled = !this.enabled;
+                updateStaticTexts();
+                if (!this.enabled) {
+                    this.stopBgm();
+                } else {
+                    this.init();
+                    this.playTone(523.25, 'sine', 0.1, 0.25);
+                    if (Game.stage > 0 && !Game.isPaused) this.startBgm();
+                }
+            },
+
+            playTone(freq, type = 'sine', duration = 0.2, volume = 0.35, delay = 0) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const dest = this.getDestination();
+                    if (!this.ctx || !dest) return;
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(Math.min(0.95, volume), now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+                    osc.connect(gain);
+                    gain.connect(dest);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                } catch (e) {}
+            },
+
+            playNote(noteName, duration = 0.5, volume = 0.48, delay = 0) {
+                const map = {
+                    'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'D#4': 311.13,
+                    'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'G4': 392.00,
+                    'G#4': 415.30, 'A4': 440.00, 'A#4': 466.16, 'B4': 493.88, 'C5': 523.25
+                };
+                if (map[noteName]) {
+                    this.playTone(map[noteName], 'triangle', duration, volume, delay);
+                    this.playTone(map[noteName] * 2, 'sine', duration * 0.55, volume * 0.25, delay);
+                }
+            },
+
+            playMusicBoxMelody() {
+                if (!this.enabled) return;
+                ['E4', 'G4', 'B4', 'C5'].forEach((n, idx) => {
+                    this.playNote(n, 0.58, 0.52, idx * 0.65);
+                });
+            },
+
+            playWaterDrop(delay = 0) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const dest = this.getDestination();
+                    if (!this.ctx || !dest) return;
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(860, now);
+                    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.11);
+                    gain.gain.setValueAtTime(0.55, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                    osc.connect(gain);
+                    gain.connect(dest);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } catch (e) {}
+            },
+
+            playPipeClank(delay = 0) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const dest = this.getDestination();
+                    if (!this.ctx || !dest) return;
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(190, now + 0.16);
+                    gain.gain.setValueAtTime(0.42, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.connect(gain);
+                    gain.connect(dest);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } catch (e) {}
+            },
+
+            playClockChime(delay = 0) {
+                if (!this.enabled) return;
+                this.playTone(659.25, 'sine', 0.35, 0.48, delay);
+                this.playTone(329.63, 'triangle', 0.35, 0.36, delay);
+            },
+
+            sfx(type) {
+                if (!this.enabled) return;
+                switch (type) {
+                    case 'click': this.playTone(320, 'triangle', 0.07, 0.25); break;
+                    case 'turn': this.playTone(170, 'sine', 0.12, 0.25); break;
+                    case 'item':
+                        this.playTone(523.25, 'sine', 0.14, 0.38, 0);
+                        this.playTone(659.25, 'sine', 0.14, 0.38, 0.09);
+                        this.playTone(783.99, 'sine', 0.32, 0.42, 0.18);
+                        break;
+                    case 'unlock':
+                        this.playTone(130.81, 'square', 0.2, 0.32, 0);
+                        this.playTone(196.00, 'square', 0.2, 0.32, 0.14);
+                        this.playTone(261.63, 'triangle', 0.42, 0.45, 0.28);
+                        break;
+                    case 'error':
+                        this.playTone(110, 'sawtooth', 0.18, 0.32, 0);
+                        this.playTone(92, 'sawtooth', 0.22, 0.32, 0.12);
+                        break;
+                    case 'tick':
+                        this.playTone(1100, 'sine', 0.035, 0.24, 0);
+                        break;
+                    case 'clear':
+                        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                            this.playTone(f, 'triangle', 0.48, 0.38, i * 0.13);
+                        });
+                        break;
+                }
+            },
+
+            startBgm() {
+                this.stopBgm();
+                if (!this.enabled) return;
+                const melody = [293.66, 0, 349.23, 440.00, 392.00, 0, 349.23, 329.63, 293.66, 0, 261.63, 293.66, 220.00, 0, 0, 0];
+                this.bgmStep = 0;
+                this.bgmInterval = setInterval(() => {
+                    if (!this.enabled || Game.isPaused) return;
+                    const note = melody[this.bgmStep % melody.length];
+                    if (note > 0) this.playTone(note, 'sine', 0.65, 0.09);
+                    this.bgmStep++;
+                }, 540);
+            },
+
+            stopBgm() {
+                if (this.bgmInterval) {
+                    clearInterval(this.bgmInterval);
+                    this.bgmInterval = null;
+                }
+            }
+        };
+
+        // =========================================================================
+        // 3. クリア済みエンディング記録（localStorage 永続保存）
+        // =========================================================================
+        const STORAGE_KEY_ENDINGS = 'misken2026_cleared_endings';
+
+        function loadClearedEndings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_ENDINGS);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveClearedEnding(rank, elapsedSec) {
+            try {
+                const data = loadClearedEndings();
+                if (typeof data[rank] !== 'number' || elapsedSec < data[rank]) {
+                    data[rank] = elapsedSec;
+                }
+                localStorage.setItem(STORAGE_KEY_ENDINGS, JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function formatClearTime(sec) {
+            if (sec >= 3600) return L().endingsOverHour;
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTitleEndingsButton() {
+            const btn = document.getElementById('btn-title-endings');
+            if (!btn) return;
+            const data = loadClearedEndings();
+            const count = ['S', 'A', 'B', 'C'].filter(r => typeof data[r] === 'number').length;
+            if (count > 0) btn.classList.remove('hidden');
+            else btn.classList.add('hidden');
+            btn.textContent = L().titleEndings;
+        }
+
+        function openClearedEndingsModal() {
+            SoundEngine.sfx('click');
+            const d = L();
+            const data = loadClearedEndings();
+            const ranks = ['S', 'A', 'B', 'C'];
+            const clearedCount = ranks.filter(r => typeof data[r] === 'number').length;
+            const isComplete = clearedCount === 4;
+
+            const rows = ranks.map(r => {
+                const sec = data[r];
+                const unlocked = typeof sec === 'number';
+                const name = unlocked ? d.ranks[r] : d.endingsUnknown;
+                const timeText = unlocked ? `${d.endingsTimeLabel}: ${formatClearTime(sec)}` : '--:--';
+                return `
+                    <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${unlocked ? 'bg-[#1a1610] border-[#d4af37]/60' : 'bg-[#0b0e14] border-slate-800'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="mono-font text-lg font-extrabold w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${unlocked ? 'bg-[#b8860b] text-white' : 'bg-slate-800 text-slate-500'}">${r}</span>
+                            <span class="text-xs sm:text-sm font-bold truncate ${unlocked ? 'text-[#f3e5ab]' : 'text-slate-500'}">${name}</span>
+                        </div>
+                        <span class="mono-font text-[11px] shrink-0 ${unlocked ? 'text-[#d4af37]' : 'text-slate-600'}">${timeText}</span>
+                    </div>
+                `;
+            }).join('');
+
+            openModal(d.endingsModalTitle, `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs text-slate-300 px-1">
+                        <span>${d.endingsProgress}<strong class="text-[#f3e5ab]">${clearedCount} / 4</strong></span>
+                    </div>
+                    ${isComplete ? `<div class="p-2.5 rounded-xl bg-amber-900/40 border border-[#d4af37] text-[#fef08a] text-xs font-bold text-center">${d.endingsComplete}</div>` : ''}
+                    <div class="space-y-2">${rows}</div>
+                    <p class="text-[11px] text-slate-400 text-center pt-1">${d.endingsEmptyNote}</p>
+                </div>
+            `);
+        }
+
+        // =========================================================================
+        // 4. ゲーム全体ステート管理
+        // =========================================================================
+        const Game = {
+            lang: 'ja',
+            stage: 0,
+            isOpening: false,
+            isPaused: false,
+            remainingSec: 180,
+            timerId: null,
+            selectedItem: null,
+            inventory: [],
+            memos: [],
+            evidence: {
+                foundKenta: false,
+                foundKurosaki: false,
+                foundWomanBody: false,
+                evidenceWatchLeftHanded: false,
+                evidenceWomanLeftWatch: false,
+                evidenceOldHeirloom: false,
+                isStage2AnomalyFound: false,
+                foundSecretPlan: false
+            },
+            stats: { startTime: 0 },
+            s1: { view: 0, foundNote: false, foundPocketWatch: false, kentaDetailChecked: false, codeDigits: [0, 0, 0, 0], codeSolved: false, lamps: [false, false, false, false] },
+            s2: { room: 'hall_2f', pianoSolved: false, pianoBuffer: [], pianoTarget: ['E4', 'G4', 'B4', 'C5'], valveSolved: false, valveInput: [0, 0, 0], musicBoxInspected: false, keyReady: false, musicBoxWound: false },
+            s3: { room: 'underground_hall', quizSolved: false, memorySolved: false, simonSolved: false, lightsOutSolved: false, chestLetters: ['A', 'A', 'A'] }
+        };
+
+        const ITEM_ICONS = {
+            s1_note: '📜', s1_watch: '⌚', s2_key: '🗝️', s2_misaki_diary: '📓',
+            s3_frag1: '🧩', s3_frag2: '🧩', s3_frag3: '🧩', s3_secret_file: '🗂️'
+        };
+
+        function L() { return I18N[Game.lang] || I18N.ja; }
+
+        // ページ離脱・リロード誤操作防止
+        window.addEventListener('beforeunload', (e) => {
+            if (Game.stage > 0 || Game.isOpening) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        function updateStaticTexts() {
+            const d = L();
+            document.getElementById('btn-title-start').textContent = d.titleStart;
+            document.getElementById('btn-title-options').textContent = d.titleOptions;
+            updateTitleEndingsButton();
+            document.getElementById('rotate-title').textContent = d.rotateTitle;
+            document.getElementById('rotate-desc').textContent = d.rotateDesc;
+            document.getElementById('header-guide').textContent = d.guide;
+            document.getElementById('btn-memo-label').textContent = d.memoBtn;
+            document.getElementById('sound-icon').textContent = SoundEngine.enabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = SoundEngine.enabled ? d.soundOn : d.soundOff;
+            document.getElementById('btn-op-skip').textContent = d.skip;
+            document.getElementById('btn-modal-close').textContent = d.closeBtn;
+            document.getElementById('btn-map-label').textContent = d.mapBtn;
+            document.getElementById('inv-header').textContent = d.invHeader;
+            for (let i = 0; i < 4; i++) {
+                const dot = document.getElementById(`s1-dot-${i}`);
+                if (dot) dot.textContent = d.wallShort[i];
+            }
+            if (Game.stage === 1) document.getElementById('location-title').textContent = d.wallNames[Game.s1.view];
+            if (Game.stage === 2) document.getElementById('location-title').textContent = d.rooms2F[Game.s2.room] || d.rooms1F[Game.s2.room];
+            if (Game.stage === 3) document.getElementById('location-title').textContent = d.rooms3[Game.s3.room];
+            renderInventory();
+        }
+
+        function openOptionsModal() {
+            SoundEngine.init();
+            SoundEngine.sfx('click');
+            const d = L();
+            const langs = [
+                { code: 'ja', label: '日本語（デフォルト）' },
+                { code: 'en', label: 'English' },
+                { code: 'zh', label: '简体中文' }
+            ];
+            const btns = langs.map(item => {
+                const active = Game.lang === item.code;
+                return `
+                    <button onclick="setGameLanguage('${item.code}')" class="w-full p-3 rounded-xl border text-left text-sm font-bold flex items-center justify-between transition ${
+                        active ? 'bg-[#9a7216] border-[#f3e5ab] text-white' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">
+                        <span>${item.label}</span>
+                        <span>${active ? '✔' : ''}</span>
+                    </button>
+                `;
+            }).join('');
+
+            openModal(d.optTitle, `
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-300 leading-relaxed">${d.optDesc}</p>
+                    <div class="space-y-2">${btns}</div>
+                </div>
+            `);
+        }
+
+        function setGameLanguage(code) {
+            SoundEngine.sfx('item');
+            Game.lang = code;
+            updateStaticTexts();
+            openOptionsModal();
+        }
+
+        function confirmReturnToTitle() {
+            const d = L();
+            SoundEngine.sfx('click');
+            openModal(d.confirmTitleHeader, `
+                <div class="space-y-4 text-center py-2">
+                    <p class="text-sm text-slate-200 leading-relaxed">${d.confirmTitleMsg}</p>
+                    <div class="flex gap-3 justify-center">
+                        <button onclick="closeModal(); returnToTitle()" class="px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-700 border border-red-400/50 text-white font-bold text-xs sm:text-sm transition">${d.confirmYes}</button>
+                        <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm transition">${d.confirmNo}</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // =========================================================================
+        // 5. オープニングムービー演出（ダブルバッファリング）
+        // =========================================================================
+        let opIndex = 0, opTypingTimer = null, opCurrentText = '', opCharPos = 0;
+        let opOffscreenCanvas = null, opRafId = null;
+
+        function startNewGame() {
+            SoundEngine.init();
+            SoundEngine.sfx('click');
+            Game.isOpening = true;
+            updateStaticTexts();
+            document.getElementById('screen-title').classList.add('hidden');
+            document.getElementById('screen-opening').classList.remove('hidden');
+            opIndex = 0;
+            playOpeningScene(0);
+        }
+
+        function playOpeningScene(idx) {
+            opIndex = idx;
+            const d = L();
+            const scene = d.opening[idx];
+            document.getElementById('op-speaker').textContent = scene.speaker;
+            document.getElementById('op-progress').textContent = `SCENE ${idx + 1} / ${d.opening.length}`;
+            document.getElementById('btn-op-next').textContent = (idx === d.opening.length - 1) ? d.wakeBtn : d.next;
+
+            drawOpeningCanvas(scene.bg);
+
+            if (opTypingTimer) clearInterval(opTypingTimer);
+            opCurrentText = scene.text;
+            opCharPos = 0;
+            const subEl = document.getElementById('op-subtitle');
+            subEl.textContent = '';
+            opTypingTimer = setInterval(() => {
+                if (opCharPos < opCurrentText.length) {
+                    subEl.textContent += opCurrentText[opCharPos++];
+                    if (opCharPos % 3 === 0) SoundEngine.playTone(420, 'sine', 0.03, 0.06);
+                } else {
+                    clearInterval(opTypingTimer);
+                    opTypingTimer = null;
+                }
+            }, 26);
+        }
+
+        function nextOpeningScene() {
+            SoundEngine.sfx('click');
+            if (opTypingTimer) {
+                clearInterval(opTypingTimer);
+                opTypingTimer = null;
+                document.getElementById('op-subtitle').textContent = opCurrentText;
+                return;
+            }
+            if (opIndex < L().opening.length - 1) playOpeningScene(opIndex + 1);
+            else skipOpening();
+        }
+
+        function skipOpening() {
+            if (opTypingTimer) clearInterval(opTypingTimer);
+            Game.isOpening = false;
+            SoundEngine.sfx('turn');
+            document.getElementById('screen-opening').classList.add('hidden');
+            startStage1();
+        }
+
+        function drawOpeningCanvas(bgType) {
+            const canvas = document.getElementById('op-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(1, Math.round(rect.width || 800));
+            const h = Math.max(1, Math.round(rect.height || 450));
+
+            if (!opOffscreenCanvas) opOffscreenCanvas = document.createElement('canvas');
+            if (opOffscreenCanvas.width !== w || opOffscreenCanvas.height !== h) {
+                opOffscreenCanvas.width = w;
+                opOffscreenCanvas.height = h;
+            }
+            const ctx = opOffscreenCanvas.getContext('2d');
+            ctx.fillStyle = '#07090f';
+            ctx.fillRect(0, 0, w, h);
+
+            if (bgType === 'sea' || bgType === 'captain') {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.55, '#1e293b'); grad.addColorStop(1, '#090d16');
+                ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = 'rgba(203, 213, 225, 0.14)';
+                ctx.beginPath(); ctx.arc(w * 0.25, h * 0.35, w * 0.18, 0, Math.PI * 2); ctx.arc(w * 0.65, h * 0.4, w * 0.24, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f0c0a'; ctx.fillRect(0, h * 0.62, w * 0.55, h * 0.08);
+                if (bgType === 'captain') {
+                    ctx.fillStyle = '#1e1b18';
+                    ctx.beginPath(); ctx.arc(w * 0.46, h * 0.44, h * 0.06, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillRect(w * 0.41, h * 0.5, w * 0.1, h * 0.15);
+                    ctx.fillStyle = '#d4af37'; ctx.beginPath(); ctx.arc(w * 0.52, h * 0.56, 8, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (bgType === 'reunion') {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#1e1610'); grad.addColorStop(1, '#0b0e14');
+                ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+                const fire = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.42, w * 0.38);
+                fire.addColorStop(0, 'rgba(212, 175, 55, 0.28)'); fire.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = fire; ctx.fillRect(0, 0, w, h);
+                [{ x: 0.34, r: 0.052, h: 0.22 }, { x: 0.50, r: 0.048, h: 0.20 }, { x: 0.66, r: 0.046, h: 0.19 }].forEach(m => {
+                    ctx.fillStyle = '#141722';
+                    ctx.beginPath(); ctx.arc(w * m.x, h * 0.36, h * m.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillRect(w * (m.x - 0.045), h * 0.42, w * 0.09, h * m.h);
+                });
+            } else {
+                const rad = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.45, w * 0.45);
+                rad.addColorStop(0, 'rgba(212, 175, 55, 0.2)'); rad.addColorStop(1, 'rgba(0, 0, 0, 0.96)');
+                ctx.fillStyle = rad; ctx.fillRect(0, 0, w, h);
+            }
+
+            if (opRafId) cancelAnimationFrame(opRafId);
+            opRafId = requestAnimationFrame(() => {
+                if (canvas.width !== w || canvas.height !== h) {
+                    canvas.width = w;
+                    canvas.height = h;
+                }
+                const frontCtx = canvas.getContext('2d');
+                frontCtx.drawImage(opOffscreenCanvas, 0, 0);
+                opRafId = null;
+            });
+        }
+
+        // =========================================================================
+        // 6. 共通UI・タイマー・手帖・インベントリ・SVGシェル
+        // =========================================================================
+        function showGameUI() {
+            updateStaticTexts();
+            document.getElementById('game-header').classList.remove('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('game-footer').classList.remove('hidden');
+            document.getElementById('result-overlay').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        function startTimer(seconds) {
+            if (Game.timerId) clearInterval(Game.timerId);
+            Game.remainingSec = seconds;
+            Game.isPaused = false;
+            updateTimerDisplay();
+            Game.timerId = setInterval(() => {
+                if (Game.isPaused) return;
+                Game.remainingSec--;
+                updateTimerDisplay();
+                if (Game.remainingSec > 0 && Game.remainingSec <= 60) SoundEngine.sfx('tick');
+                if (Game.remainingSec <= 0) {
+                    Game.remainingSec = 0;
+                    clearInterval(Game.timerId);
+                    Game.isPaused = true;
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(Game.remainingSec / 60)).padStart(2, '0');
+            const s = String(Game.remainingSec % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${m}:${s}`;
+            document.getElementById('timer-box').classList.toggle('timer-urgent', Game.remainingSec <= 60);
+        }
+
+        function handleTimeUp() {
+            SoundEngine.stopBgm();
+            SoundEngine.sfx('error');
+            closeModal();
+            const u = L().ui;
+            document.getElementById('result-overlay').classList.remove('hidden');
+            document.getElementById('result-icon').textContent = '⏳🕯️💀';
+            document.getElementById('result-title').textContent = u.timeUpTitle;
+            if (Game.stage === 1) {
+                document.getElementById('result-desc').innerHTML = `<p class="text-center">${u.timeUp1}</p>`;
+                document.getElementById('result-actions').innerHTML = `<button onclick="startStage1()" class="w-full py-3 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">${u.timeUpBtn1}</button>`;
+            } else if (Game.stage === 2) {
+                document.getElementById('result-desc').innerHTML = `<p class="text-center">${u.timeUp2}</p>`;
+                document.getElementById('result-actions').innerHTML = `<button onclick="startStage2()" class="w-full py-3 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">${u.timeUpBtn2}</button>`;
+            } else {
+                document.getElementById('result-desc').innerHTML = `<p class="text-center">${u.timeUp3}</p>`;
+                document.getElementById('result-actions').innerHTML = `<button onclick="startStage3()" class="w-full py-3 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">${u.timeUpBtn3}</button>`;
+            }
+        }
+
+        function logMsg(text) { document.getElementById('message-box').textContent = text; }
+
+        function addItem(itemId) {
+            if (!Game.inventory.includes(itemId)) {
+                Game.inventory.push(itemId);
+                Game.selectedItem = itemId;
+                SoundEngine.sfx('item');
+                renderInventory();
+            }
+        }
+
+        function addMemo(key, title, body) {
+            if (!Game.memos.some(m => m.key === key)) {
+                Game.memos.push({ key, title, body });
+                document.getElementById('memo-count').textContent = Game.memos.length;
+            }
+        }
+
+        function updateStage2AnomalyFlag() {
+            if (Game.evidence.evidenceWatchLeftHanded && Game.evidence.evidenceWomanLeftWatch && Game.evidence.evidenceOldHeirloom && !Game.evidence.isStage2AnomalyFound) {
+                Game.evidence.isStage2AnomalyFound = true;
+                const titles = { ja: '202号室の遺体に関する強い違和感', en: 'Anomaly Regarding the Body in Room 202', zh: '关于202室遗体的强烈违和感' };
+                const bodies = {
+                    ja: '美咲は左利きでいつも右腕に腕時計を着けていたが、202号室の遺体は左腕に腕時計を着けており、さらに約3か月前の行方不明女性の遺留品を持っていた。この遺体は本当に美咲なのか……？',
+                    en: 'Misaki is left-handed and wears her watch on her right wrist, yet the corpse in Room 202 wears a watch on the left wrist and carries belongings of the woman who vanished about three months ago...',
+                    zh: '美咲是左撇子，习惯把手表戴在右手腕，但202室的遗体却将手表戴在左手腕，且佩戴着约3个月前失踪女性的遗物。这具遗体真的是美咲吗……？'
+                };
+                addMemo('s2_anomaly', titles[Game.lang], bodies[Game.lang]);
+            }
+        }
+
+        function renderInventory() {
+            const d = L();
+            const grid = document.getElementById('inventory-grid');
+            const badge = document.getElementById('selected-item-badge');
+            grid.innerHTML = '';
+            if (Game.inventory.length === 0) {
+                grid.innerHTML = `<span class="text-xs text-slate-500 py-1">${d.invEmpty}</span>`;
+                badge.textContent = '';
+                return;
+            }
+            Game.inventory.forEach(id => {
+                const itemData = d.items[id];
+                const isSel = Game.selectedItem === id;
+                const btn = document.createElement('button');
+                btn.className = `shrink-0 px-2 py-1 rounded-lg border text-left flex items-center gap-1 transition ${
+                    isSel ? 'bg-[#2a2114] border-[#d4af37] text-[#f3e5ab]' : 'bg-[#0b0e14] border-slate-700 text-slate-300 hover:border-[#d4af37]/60'
+                }`;
+                btn.innerHTML = `<span class="text-sm">${ITEM_ICONS[id]}</span><span class="text-[11px] font-bold">${itemData.name}</span>`;
+                btn.onclick = () => {
+                    SoundEngine.sfx('click');
+                    Game.selectedItem = id;
+                    renderInventory();
+                    if (id === 's2_key' && Game.stage === 2 && Game.s2.musicBoxInspected && !Game.s2.keyReady) {
+                        Game.s2.keyReady = true;
+                        SoundEngine.sfx('item');
+                        logMsg(d.ui.s2MusicKeyReady);
+                    } else {
+                        logMsg(`${itemData.name}: ${itemData.desc}`);
+                    }
+                };
+                grid.appendChild(btn);
+            });
+            badge.textContent = Game.selectedItem && d.items[Game.selectedItem] ? `${d.selectedPrefix}${d.items[Game.selectedItem].name}` : '';
+        }
+
+        function openMemoModal() {
+            SoundEngine.sfx('click');
+            const d = L();
+            const html = Game.memos.length === 0
+                ? `<p class="text-slate-400">${d.memoEmpty}</p>`
+                : Game.memos.map(m => `<div class="p-2.5 rounded-xl bg-[#0d111a] border border-[#d4af37]/40"><div class="text-xs font-bold text-[#d4af37] mb-1">■ ${m.title}</div><p class="text-xs text-slate-200 leading-relaxed">${m.body}</p></div>`).join('');
+            openModal(d.memoModalTitle, html);
+        }
+
+        function openModal(title, htmlContent) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = htmlContent;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+        function toggleSound() { SoundEngine.toggle(); }
+
+        function returnToTitle() {
+            SoundEngine.stopBgm();
+            if (Game.timerId) clearInterval(Game.timerId);
+            Game.stage = 0;
+            Game.isOpening = false;
+            document.getElementById('game-header').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('game-footer').classList.add('hidden');
+            document.getElementById('result-overlay').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+            document.getElementById('screen-title').classList.remove('hidden');
+            updateStaticTexts();
+        }
+
+        function wrapRoomSvg(innerSvg, theme = 'mansion') {
+            const wallTop = theme === 'underground' ? '#0d111a' : '#141925';
+            const wallBot = theme === 'underground' ? '#171e2b' : '#212736';
+            const floorTop = theme === 'underground' ? '#090c12' : '#110d0a';
+            return `
+                <svg viewBox="0 0 800 450" class="w-full h-full max-w-full max-h-full block" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="bgWall" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${wallTop}"/><stop offset="100%" stop-color="${wallBot}"/>
+                        </linearGradient>
+                        <linearGradient id="bgFloor" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${floorTop}"/><stop offset="100%" stop-color="#07090d"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="345" fill="url(#bgWall)"/>
+                    <rect x="0" y="255" width="800" height="90" fill="${theme === 'underground' ? '#111622' : '#191410'}" stroke="#2d3446" stroke-width="1.5"/>
+                    <rect x="0" y="345" width="800" height="105" fill="url(#bgFloor)"/>
+                    <line x1="0" y1="345" x2="800" y2="345" stroke="#475569" stroke-width="2"/>
+                    ${innerSvg}
+                </svg>
+            `;
+        }
+
+        function buildBodySvg(x, y, gender = 'male', outfitColor = '#334155', highlightItem = false) {
+            const hair = gender === 'female'
+                ? `<path d="M${x - 50} ${y - 23} Q${x - 68} ${y - 7} ${x - 63} ${y + 11} Q${x - 43} ${y + 7} ${x - 35} ${y - 12} Z" fill="#0f172a"/>`
+                : `<path d="M${x - 52} ${y - 20} A15 15 0 0 1 ${x - 28} ${y - 17} Z" fill="#0f172a"/>`;
+            const sparkle = highlightItem ? `<circle cx="${x - 58}" cy="${y + 15}" r="4.5" fill="#facc15" opacity="0.95"/>` : '';
+            return `
+                <g>
+                    <ellipse cx="${x + 10}" cy="${y + 20}" rx="84" ry="12" fill="rgba(0,0,0,0.65)"/>
+                    <polygon points="${x + 23},${y - 1} ${x + 90},${y + 9} ${x + 86},${y + 19} ${x + 20},${y + 11}" fill="#1e293b"/>
+                    <ellipse cx="${x + 93}" cy="${y + 15}" rx="9" ry="5" fill="#090d16"/>
+                    <ellipse cx="${x}" cy="${y + 3}" rx="37" ry="15" transform="rotate(-4 ${x} ${y + 3})" fill="${outfitColor}" stroke="#64748b" stroke-width="1.2"/>
+                    <path d="M${x - 16} ${y + 3} L${x - 51} ${y + 13}" stroke="${outfitColor}" stroke-width="8" stroke-linecap="round"/>
+                    <circle cx="${x - 53}" cy="${y + 15}" r="5" fill="#cbd5e1"/>
+                    <circle cx="${x - 40}" cy="${y - 9}" r="13" fill="#cbd5e1"/>
+                    ${hair}${sparkle}
+                </g>
+            `;
+        }
+
+        function renderCurrentRoom() {
+            const container = document.getElementById('room-svg-container');
+            if (!container) return;
+            if (Game.stage === 1) container.innerHTML = buildStage1Svg();
+            else if (Game.stage === 2) container.innerHTML = buildStage2Svg();
+            else if (Game.stage === 3) container.innerHTML = buildStage3Svg();
+        }
+
+        // =========================================================================
+        // 7. STAGE 1：閉ざされた客室（4面マルチビューSVG・制限3:00）
+        // =========================================================================
+        function startStage1() {
+            Game.stage = 1;
+            Game.stats.startTime = Date.now();
+            Game.inventory = [];
+            Game.memos = [];
+            Game.selectedItem = null;
+            Game.evidence = {
+                foundKenta: false, foundKurosaki: false, foundWomanBody: false,
+                evidenceWatchLeftHanded: false, evidenceWomanLeftWatch: false, evidenceOldHeirloom: false,
+                isStage2AnomalyFound: false, foundSecretPlan: false
+            };
+            Game.s1 = { view: 0, foundNote: false, foundPocketWatch: false, kentaDetailChecked: false, codeDigits: [0, 0, 0, 0], codeSolved: false, lamps: [false, false, false, false] };
+            document.getElementById('memo-count').textContent = '0';
+            document.getElementById('stage1-nav').classList.remove('hidden');
+            document.getElementById('stage23-nav').classList.add('hidden');
+            showGameUI();
+            renderInventory();
+            setStage1View(0);
+            startTimer(180);
+            SoundEngine.startBgm();
+            logMsg(L().ui.s1WakeLog);
+        }
+
+        function rotateStage1View(delta) { setStage1View((Game.s1.view + delta + 4) % 4); }
+
+        function setStage1View(idx) {
+            SoundEngine.sfx('turn');
+            Game.s1.view = idx;
+            document.getElementById('location-title').textContent = L().wallNames[idx];
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`s1-dot-${i}`).className = (i === idx)
+                    ? 'px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#b8860b] text-white'
+                    : 'px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] text-slate-400';
+            }
+            renderCurrentRoom();
+        }
+
+        function inspectS1Clock() { SoundEngine.sfx('click'); addMemo('s1_clock', L().wallNames[0], L().ui.s1ClockLog); logMsg(L().ui.s1ClockLog); }
+
+        function inspectS1Desk() {
+            const d = L();
+            if (!Game.s1.foundNote) {
+                Game.s1.foundNote = true;
+                addItem('s1_note');
+                addMemo('s1_note', d.items.s1_note.name, d.items.s1_note.desc);
+                logMsg(d.ui.s1NoteGot);
+                renderCurrentRoom();
+            } else { SoundEngine.sfx('click'); logMsg(d.ui.s1DeskEmpty); }
+        }
+
+        function inspectS1Kenta() {
+            const d = L();
+            Game.evidence.foundKenta = true;
+            if (!Game.s1.foundPocketWatch) {
+                Game.s1.foundPocketWatch = true;
+                addItem('s1_watch');
+                addMemo('s1_kenta', d.items.s1_watch.name, d.ui.s1Kenta1);
+                logMsg(d.ui.s1Kenta1);
+                renderCurrentRoom();
+            } else if (!Game.s1.kentaDetailChecked) {
+                Game.s1.kentaDetailChecked = true;
+                SoundEngine.sfx('click');
+                addMemo('s1_kenta_detail', 'Kenta', d.ui.s1Kenta2);
+                logMsg(d.ui.s1Kenta2);
+            } else { SoundEngine.sfx('click'); logMsg(d.ui.s1Kenta3); }
+        }
+
+        function isS1LampsSolved() {
+            // 左から：赤(ON)・青(ON)・緑(OFF)・黄(ON)
+            return Game.s1.lamps[0] && Game.s1.lamps[1] && !Game.s1.lamps[2] && Game.s1.lamps[3];
+        }
+
+        function inspectS1Door() {
+            if (Game.s1.codeSolved && isS1LampsSolved()) completeStage1();
+            else { SoundEngine.sfx('error'); logMsg(L().ui.s1DoorLocked); }
+        }
+
+        function buildStage1Svg() {
+            const v = Game.s1.view;
+            if (v === 0) {
+                const noteSvg = !Game.s1.foundNote ? `<polygon points="346,234 396,232 403,244 353,246" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>` : '';
+                return wrapRoomSvg(`
+                    <g class="svg-hotspot" onclick="inspectS1Clock()">
+                        <rect x="93" y="63" width="107" height="260" rx="6" fill="#291d14" stroke="#785a28" stroke-width="3.5"/>
+                        <rect x="107" y="170" width="80" height="137" fill="#140e0a" stroke="#5c431d" stroke-width="1.5"/>
+                        <line x1="147" y1="176" x2="147" y2="276" stroke="#d4af37" stroke-width="3"/>
+                        <circle cx="147" cy="281" r="15" fill="#d4af37"/>
+                        <circle cx="147" cy="117" r="36" fill="#f5f0e6" stroke="#785a28" stroke-width="3"/>
+                        <line x1="147" y1="117" x2="167" y2="117" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="147" y1="117" x2="117" y2="117" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                    <g class="svg-hotspot" onclick="inspectS1Desk()">
+                        <rect x="253" y="243" width="220" height="16" rx="3" fill="#3b281c" stroke="#785a28" stroke-width="1.5"/>
+                        <rect x="267" y="259" width="193" height="90" fill="#241811"/>
+                        <rect x="277" y="270" width="77" height="30" fill="#2e1f16" stroke="#5c431d" stroke-width="1"/>
+                        <rect x="373" y="270" width="77" height="30" fill="#2e1f16" stroke="#5c431d" stroke-width="1"/>
+                        <circle cx="315" cy="285" r="3" fill="#d4af37"/><circle cx="411" cy="285" r="3" fill="#d4af37"/>
+                        ${noteSvg}
+                    </g>
+                    <g class="svg-hotspot" onclick="inspectS1Kenta()">${buildBodySvg(613, 357, 'male', '#334155', !Game.s1.foundPocketWatch)}</g>
+                `);
+            } else if (v === 1) {
+                // 4色ランプは右の▶ボタンと誤タップしないよう左寄りに配置
+                const lc = ['#ef4444', '#38bdf8', '#4ade80', '#facc15'], dc = ['#451a1a', '#172554', '#14532d', '#422006'];
+                const lamps = [0, 1, 2, 3].map(i => {
+                    const lx = 370 + i * 74, ly = 217, on = Game.s1.lamps[i];
+                    return `<g class="svg-hotspot" onclick="toggleStage1Lamp(${i})">
+                        ${on ? `<circle cx="${lx}" cy="${ly - 10}" r="48" fill="${lc[i]}" opacity="0.28"/>` : ''}
+                        <ellipse cx="${lx}" cy="${ly + 28}" rx="19" ry="5" fill="#785a28"/>
+                        <rect x="${lx - 4}" y="${ly + 3}" width="8" height="25" fill="#9a7216"/>
+                        <polygon points="${lx - 23},${ly + 3} ${lx + 23},${ly + 3} ${lx + 15},${ly - 28} ${lx - 15},${ly - 28}" fill="${on ? lc[i] : dc[i]}" stroke="#d4af37" stroke-width="1.5"/>
+                    </g>`;
+                }).join('');
+                return wrapRoomSvg(`
+                    <g class="svg-hotspot" onclick="openStage1CodeModal()">
+                        <rect x="85" y="107" width="180" height="157" rx="8" fill="#161b26" stroke="${Game.s1.codeSolved ? '#22c55e' : '#d4af37'}" stroke-width="3"/>
+                        <text x="175" y="153" text-anchor="middle" fill="#f3e5ab" font-size="22" letter-spacing="6">☀ ☽ ★ 🗝</text>
+                        <rect x="107" y="177" width="136" height="57" rx="6" fill="#07090e" stroke="#475569" stroke-width="1.5"/>
+                        <text x="175" y="216" text-anchor="middle" fill="${Game.s1.codeSolved ? '#4ade80' : '#d4af37'}" font-family="monospace" font-size="30" font-weight="bold">${Game.s1.codeSolved ? 'OPEN' : Game.s1.codeDigits.join('')}</text>
+                    </g>
+                    <rect x="315" y="245" width="330" height="15" rx="3" fill="#3b281c" stroke="#785a28" stroke-width="1.5"/>
+                    <rect x="328" y="260" width="304" height="90" fill="#241811"/>
+                    ${lamps}
+                `);
+            } else if (v === 2) {
+                return wrapRoomSvg(`
+                    <g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s1Window)">
+                        <rect x="147" y="70" width="180" height="197" rx="90" fill="#0d1322" stroke="#334155" stroke-width="8"/>
+                        <ellipse cx="220" cy="140" rx="53" ry="17" fill="#94a3b8" opacity="0.16"/>
+                        <line x1="237" y1="70" x2="237" y2="267" stroke="#1e293b" stroke-width="5"/>
+                        <line x1="147" y1="170" x2="327" y2="170" stroke="#1e293b" stroke-width="5"/>
+                        <line x1="190" y1="80" x2="190" y2="267" stroke="#090d16" stroke-width="4"/>
+                        <line x1="283" y1="80" x2="283" y2="267" stroke="#090d16" stroke-width="4"/>
+                    </g>
+                    <g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s1Fireplace)">
+                        <rect x="440" y="153" width="220" height="192" rx="4" fill="#1e2433" stroke="#475569" stroke-width="3"/>
+                        <rect x="430" y="145" width="240" height="15" rx="3" fill="#334155"/>
+                        <rect x="483" y="213" width="133" height="132" rx="6" fill="#090b10"/>
+                        <ellipse cx="550" cy="335" rx="43" ry="8" fill="#334155"/>
+                    </g>
+                `);
+            } else {
+                const lampsMatch = isS1LampsSolved();
+                return wrapRoomSvg(`
+                    <g class="svg-hotspot" onclick="inspectS1Door()">
+                        <rect x="297" y="63" width="207" height="282" rx="6" fill="#1a120c" stroke="#785a28" stroke-width="7"/>
+                        <rect x="308" y="75" width="184" height="270" fill="#2c1e14" stroke="#5c431d" stroke-width="2"/>
+                        <rect x="330" y="123" width="140" height="90" fill="#22170f" stroke="#5c431d" stroke-width="1.5"/>
+                        <rect x="330" y="230" width="140" height="97" fill="#22170f" stroke="#5c431d" stroke-width="1.5"/>
+                        <rect x="357" y="85" width="87" height="24" rx="6" fill="#090d16" stroke="#d4af37" stroke-width="1.5"/>
+                        <circle cx="381" cy="97" r="7.5" fill="${Game.s1.codeSolved ? '#22c55e' : '#dc2626'}"/>
+                        <circle cx="419" cy="97" r="7.5" fill="${lampsMatch ? '#22c55e' : '#dc2626'}"/>
+                        <circle cx="327" cy="220" r="9" fill="#d4af37"/>
+                    </g>
+                `);
+            }
+        }
+
+        function openStage1CodeModal() {
+            const u = L().ui;
+            SoundEngine.sfx('click');
+            if (Game.s1.codeSolved) { logMsg(u.s1CodeLocked); return; }
+            const dialsHtml = [0, 1, 2, 3].map(i => `
+                <div class="flex flex-col items-center gap-1">
+                    <button onclick="stepS1Digit(${i}, 1)" class="w-11 sm:w-12 py-1 rounded bg-slate-800 hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▲</button>
+                    <div id="s1-digit-disp-${i}" class="mono-font w-11 sm:w-12 h-12 sm:h-14 flex items-center justify-center text-2xl sm:text-3xl font-bold bg-black border-2 border-[#d4af37] rounded-lg text-[#f3e5ab]">${Game.s1.codeDigits[i]}</div>
+                    <button onclick="stepS1Digit(${i}, -1)" class="w-11 sm:w-12 py-1 rounded bg-slate-800 hover:bg-[#33291b] border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▼</button>
+                </div>
+            `).join('');
+            openModal(u.s1CodeTitle, `<div class="space-y-4 text-center"><div class="flex justify-center gap-2 sm:gap-3 text-2xl sm:text-3xl text-[#f3e5ab] bg-[#0b0e14] py-2.5 rounded-xl border border-[#d4af37]/40"><span class="w-11 sm:w-12">☀</span><span class="w-11 sm:w-12">☽</span><span class="w-11 sm:w-12">★</span><span class="w-11 sm:w-12">🗝</span></div><div class="flex justify-center gap-2 sm:gap-3">${dialsHtml}</div><button onclick="checkStage1Code()" class="w-full py-2.5 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">${u.s1CodeExec}</button></div>`);
+        }
+
+        function stepS1Digit(idx, delta) {
+            SoundEngine.sfx('click');
+            Game.s1.codeDigits[idx] = (Game.s1.codeDigits[idx] + delta + 10) % 10;
+            const el = document.getElementById(`s1-digit-disp-${idx}`);
+            if (el) el.textContent = Game.s1.codeDigits[idx];
+        }
+
+        function checkStage1Code() {
+            const u = L().ui;
+            if (Game.s1.codeDigits.join('') === '0345') {
+                Game.s1.codeSolved = true;
+                SoundEngine.sfx('unlock');
+                closeModal();
+                renderCurrentRoom();
+                logMsg(u.s1CodeOk);
+            } else {
+                SoundEngine.sfx('error');
+                Game.s1.codeDigits = [0, 0, 0, 0];
+                closeModal();
+                renderCurrentRoom();
+                logMsg(u.s1CodeNg);
+            }
+        }
+
+        function toggleStage1Lamp(idx) {
+            SoundEngine.sfx('click');
+            Game.s1.lamps[idx] = !Game.s1.lamps[idx];
+            renderCurrentRoom();
+            if (isS1LampsSolved()) {
+                SoundEngine.sfx('unlock');
+                logMsg(L().ui.s1LampOk);
+            } else {
+                logMsg(L().ui.s1LampToggle);
+            }
+        }
+
+        function completeStage1() {
+            const u = L().ui;
+            clearInterval(Game.timerId);
+            Game.isPaused = true;
+            SoundEngine.sfx('clear');
+            document.getElementById('result-overlay').classList.remove('hidden');
+            document.getElementById('result-icon').textContent = '🚪🕯️';
+            document.getElementById('result-title').textContent = u.s1ClearTitle;
+            document.getElementById('result-desc').innerHTML = `<p>${u.s1ClearDesc}</p>`;
+            document.getElementById('result-actions').innerHTML = `<button onclick="startStage2()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] hover:from-[#a17b24] hover:to-[#ca9510] text-white font-bold">${u.s1ClearBtn}</button>`;
+        }
+
+        // =========================================================================
+        // 8. STAGE 2：洋館1階・2階探索（全14エリアSVG・制限4:00）
+        // =========================================================================
+        function startStage2() {
+            Game.stage = 2;
+            Game.s2 = {
+                room: 'hall_2f',
+                pianoSolved: false,
+                pianoBuffer: [],
+                pianoTarget: ['E4', 'G4', 'B4', 'C5'],
+                valveSolved: false,
+                valveInput: [0, 0, 0],
+                musicBoxInspected: false,
+                keyReady: false,
+                musicBoxWound: false
+            };
+            document.getElementById('stage1-nav').classList.add('hidden');
+            document.getElementById('stage23-nav').classList.remove('hidden');
+            showGameUI();
+            renderInventory();
+            moveStage2Room('hall_2f');
+            startTimer(240);
+            SoundEngine.startBgm();
+            logMsg(L().ui.s2StartLog);
+        }
+
+        function moveStage2Room(roomId) {
+            SoundEngine.sfx('turn');
+            Game.s2.room = roomId;
+            const d = L();
+            document.getElementById('location-title').textContent = d.rooms2F[roomId] || d.rooms1F[roomId];
+            renderCurrentRoom();
+        }
+
+        function openMapModal() {
+            SoundEngine.sfx('click');
+            const d = L();
+            if (Game.stage === 2) {
+                const btn2F = Object.entries(d.rooms2F).map(([id, name]) => {
+                    const cur = Game.s2.room === id;
+                    return `<button onclick="closeModal(); moveStage2Room('${id}')" class="w-full p-2.5 rounded-lg border text-left text-xs font-bold transition ${
+                        cur ? 'bg-[#9a7216] border-[#f3e5ab] text-white' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">${name}</button>`;
+                }).join('');
+                const btn1F = Object.entries(d.rooms1F).map(([id, name]) => {
+                    const cur = Game.s2.room === id;
+                    return `<button onclick="closeModal(); moveStage2Room('${id}')" class="w-full p-2.5 rounded-lg border text-left text-xs font-bold transition ${
+                        cur ? 'bg-[#9a7216] border-[#f3e5ab] text-white' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">${name}</button>`;
+                }).join('');
+                openModal(d.mapTitle2, `
+                    <div class="space-y-3">
+                        <div>
+                            <div class="text-xs font-bold text-[#d4af37] mb-1.5">${d.mapFloor2}</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${btn2F}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-[#d4af37] mb-1.5">${d.mapFloor1}</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${btn1F}</div>
+                        </div>
+                    </div>
+                `);
+            } else if (Game.stage === 3) {
+                const list3 = [
+                    { id: 'underground_hall', label: d.rooms3.underground_hall, locked: false },
+                    { id: 'underground_game', label: d.rooms3.underground_game, locked: false },
+                    { id: 'underground_archive', label: d.rooms3.underground_archive, locked: false },
+                    {
+                        id: 'underground_secret',
+                        label: Game.s3.lightsOutSolved ? d.rooms3.underground_secret : d.rooms3.underground_secret_locked,
+                        locked: !Game.s3.lightsOutSolved
+                    },
+                    { id: 'chest_room', label: d.rooms3.chest_room, locked: false }
+                ];
+                const btns = list3.map(item => {
+                    const cur = Game.s3.room === item.id;
+                    if (item.locked) {
+                        return `<button disabled class="w-full p-2.5 rounded-lg border border-slate-800 bg-[#07090e] text-left text-xs font-bold text-slate-600 cursor-not-allowed">🔒 ${item.label}</button>`;
+                    }
+                    return `<button onclick="closeModal(); moveStage3Room('${item.id}')" class="w-full p-2.5 rounded-lg border text-left text-xs font-bold transition ${
+                        cur ? 'bg-[#9a7216] border-[#f3e5ab] text-white' : 'bg-[#0b0e14] border-slate-700 hover:border-[#d4af37] text-slate-200'
+                    }">${item.label}</button>`;
+                }).join('');
+                openModal(d.mapTitle3, `<div class="space-y-1.5">${btns}</div>`);
+            }
+        }
+
+        function inspect201Luggage() {
+            const d = L(); SoundEngine.sfx('click'); Game.evidence.evidenceWatchLeftHanded = true;
+            if (!Game.inventory.includes('s2_misaki_diary')) {
+                addItem('s2_misaki_diary');
+                addMemo('s2_misaki', d.items.s2_misaki_diary.name, d.items.s2_misaki_diary.desc);
+            }
+            updateStage2AnomalyFlag();
+            openModal(d.ui.s201Title, `<div class="space-y-2 text-xs text-slate-200 leading-relaxed bg-[#0b0e14] p-3 rounded-xl border border-[#d4af37]/40 max-h-60 overflow-y-auto">${d.ui.s201Body}</div>`);
+            logMsg(d.ui.s201Log);
+        }
+
+        function inspect202WomanBody() { SoundEngine.sfx('click'); Game.evidence.foundWomanBody = true; addMemo('s2_woman', L().rooms2F.guest_202, L().ui.s202BodyLog); logMsg(L().ui.s202BodyLog); }
+        function inspect202WomanDetails() { SoundEngine.sfx('click'); Game.evidence.foundWomanBody = true; Game.evidence.evidenceWomanLeftWatch = true; Game.evidence.evidenceOldHeirloom = true; addMemo('s2_woman_detail', L().rooms2F.guest_202, L().ui.s202DetailLog); updateStage2AnomalyFlag(); logMsg(L().ui.s202DetailLog); }
+        function inspectRepairKurosaki() { SoundEngine.sfx('click'); Game.evidence.foundKurosaki = true; addMemo('s2_kurosaki', L().rooms2F.repair_2f, L().ui.s2RepairKurosaki); logMsg(L().ui.s2RepairKurosaki); }
+        function inspectRepairToolbox() { if (!Game.inventory.includes('s2_key')) { addItem('s2_key'); logMsg(L().ui.s2RepairKey); renderCurrentRoom(); } else { SoundEngine.sfx('click'); logMsg(L().ui.s2RepairBox); } }
+        function inspectParlorClock() { for (let i = 0; i < 4; i++) SoundEngine.playClockChime(i * 0.55); logMsg(L().ui.s2ClockLog); }
+        function inspectBathFaucet() { for (let i = 0; i < 3; i++) SoundEngine.playWaterDrop(i * 0.52); logMsg(L().ui.s2BathLog); }
+        function inspectBoilerValve() { for (let i = 0; i < 6; i++) SoundEngine.playPipeClank(i * 0.45); logMsg(L().ui.s2BoilerLog); }
+
+        // オルゴール再生の3段階手順
+        function inspectMusicBox() {
+            const u = L().ui;
+            if (!Game.inventory.includes('s2_key')) {
+                Game.s2.musicBoxInspected = true;
+                SoundEngine.sfx('click');
+                logMsg(u.s2MusicNoKey);
+                return;
+            }
+            if (!Game.s2.musicBoxInspected) {
+                Game.s2.musicBoxInspected = true;
+                SoundEngine.sfx('click');
+                logMsg(u.s2MusicNoKey);
+                return;
+            }
+            if (!Game.s2.keyReady) {
+                SoundEngine.sfx('click');
+                logMsg(u.s2MusicNeedReady);
+                return;
+            }
+            Game.s2.musicBoxWound = true;
+            SoundEngine.playMusicBoxMelody();
+            logMsg(u.s2MusicOk);
+        }
+
+        function buildStage2Svg() {
+            const r = Game.s2.room;
+            if (r === 'hall_2f') return wrapRoomSvg(`<rect x="120" y="73" width="93" height="127" fill="#1e293b" stroke="#785a28" stroke-width="3.5"/><circle cx="167" cy="120" r="23" fill="#334155"/><rect x="587" y="73" width="93" height="127" fill="#1e293b" stroke="#785a28" stroke-width="3.5"/><polygon points="293,345 340,180 460,180 507,345" fill="#1f1610" stroke="#785a28" stroke-width="3"/><line x1="317" y1="260" x2="483" y2="260" stroke="#5c431d" stroke-width="3"/><line x1="330" y1="220" x2="470" y2="220" stroke="#5c431d" stroke-width="3"/><g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s2HallLog)"><rect x="343" y="90" width="113" height="63" rx="4" fill="#291d14" stroke="#d4af37" stroke-width="2"/><line x1="360" y1="110" x2="440" y2="110" stroke="#d4af37" stroke-width="1.5"/><line x1="360" y1="127" x2="440" y2="127" stroke="#94a3b8" stroke-width="1.5"/></g>`);
+            if (r === 'guest_201') return wrapRoomSvg(`<rect x="87" y="167" width="253" height="160" rx="6" fill="#2c1e14" stroke="#785a28" stroke-width="3"/><rect x="100" y="193" width="227" height="110" fill="#3b1d2a"/><rect x="110" y="203" width="63" height="37" rx="6" fill="#e2e8f0"/><g class="svg-hotspot" onclick="inspect201Luggage()"><rect x="440" y="243" width="207" height="15" rx="3" fill="#3b281c" stroke="#785a28" stroke-width="1.5"/><rect x="453" y="258" width="180" height="90" fill="#241811"/><rect x="463" y="197" width="77" height="47" rx="9" fill="#581c36" stroke="#f472b6" stroke-width="1.5"/><path d="M483 197 Q501 177 520 197" fill="none" stroke="#f472b6" stroke-width="3"/><polygon points="557,228 623,224 630,241 563,244" fill="#fef3c7" stroke="#d4af37" stroke-width="1.5"/></g>`);
+            if (r === 'guest_202') return wrapRoomSvg(`<rect x="87" y="90" width="147" height="173" rx="6" fill="#0d1322" stroke="#475569" stroke-width="5"/><g class="svg-hotspot" onclick="inspect202WomanBody()">${buildBodySvg(347, 347, 'female', '#4c1d3d', false)}</g><g class="svg-hotspot" onclick="inspect202WomanDetails()"><circle cx="297" cy="350" r="24" fill="rgba(212,175,55,0.14)" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="297" cy="350" r="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/></g><rect x="573" y="140" width="120" height="205" rx="4" fill="#291d14" stroke="#785a28" stroke-width="3"/><ellipse cx="633" cy="197" rx="35" ry="47" fill="#1e293b" stroke="#d4af37" stroke-width="2"/>`);
+            if (r === 'guest_203') return wrapRoomSvg(`<rect x="113" y="93" width="167" height="252" rx="4" fill="#241811" stroke="#5c431d" stroke-width="3.5"/><line x1="120" y1="173" x2="273" y2="173" stroke="#5c431d" stroke-width="4"/><line x1="120" y1="253" x2="273" y2="253" stroke="#5c431d" stroke-width="4"/><g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s203Log)"><line x1="460" y1="207" x2="460" y2="345" stroke="#785a28" stroke-width="5"/><polygon points="430,345 490,345 460,327" fill="#785a28"/><polygon points="413,167 507,167 500,210 420,210" fill="#2c1e14" stroke="#d4af37" stroke-width="2"/><rect x="428" y="173" width="64" height="30" fill="#e2e8f0"/></g>`);
+            if (r === 'guest_204') return wrapRoomSvg(`<g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s204Log)"><rect x="140" y="70" width="193" height="207" rx="4" fill="#141b2d" stroke="#d4af37" stroke-width="3.5"/><circle cx="237" cy="173" r="63" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="237" cy="173" r="30" fill="none" stroke="#64748b" stroke-width="1"/><circle cx="237" cy="173" r="7" fill="#facc15"/></g><g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s204ChestLog)"><rect x="453" y="243" width="160" height="102" rx="8" fill="#785a28" stroke="#f3e5ab" stroke-width="3"/><rect x="453" y="283" width="160" height="9" fill="#291d14"/><circle cx="533" cy="288" r="12" fill="#facc15" stroke="#291d14" stroke-width="2"/></g>`);
+            if (r === 'repair_2f') return wrapRoomSvg(`<g class="svg-hotspot" onclick="inspectRepairKurosaki()">${buildBodySvg(227, 350, 'male', '#1e293b', false)}</g><g class="svg-hotspot" onclick="inspectRepairToolbox()"><rect x="447" y="257" width="253" height="16" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.5"/><rect x="460" y="273" width="227" height="75" fill="#1e293b"/><rect x="500" y="217" width="120" height="40" rx="4" fill="#7f1d1d" stroke="#d4af37" stroke-width="2"/><rect x="543" y="209" width="33" height="8" fill="none" stroke="#94a3b8" stroke-width="3"/>${!Game.inventory.includes('s2_key') ? '<circle cx="560" cy="245" r="7" fill="#facc15" stroke="#92400e" stroke-width="1.5"/>' : ''}</g>`);
+            if (r === 'entrance_1f') return wrapRoomSvg(`<g class="svg-hotspot" onclick="SoundEngine.sfx('error'); addMemo('s2_ent', L().rooms1F.entrance_1f, L().ui.s2EntranceLog); logMsg(L().ui.s2EntranceLog)"><rect x="260" y="57" width="280" height="288" rx="8" fill="#1f140e" stroke="#785a28" stroke-width="7"/><line x1="400" y1="57" x2="400" y2="345" stroke="#090d16" stroke-width="4"/><line x1="260" y1="173" x2="540" y2="227" stroke="#94a3b8" stroke-width="7" stroke-dasharray="10 4"/><line x1="260" y1="227" x2="540" y2="173" stroke="#94a3b8" stroke-width="7" stroke-dasharray="10 4"/><rect x="381" y="190" width="37" height="41" rx="6" fill="#475569" stroke="#facc15" stroke-width="2"/><path d="M389 190 V175 A11 11 0 0 1 411 175 V190" fill="none" stroke="#cbd5e1" stroke-width="5"/></g>`);
+            if (r === 'parlor_1f') return wrapRoomSvg(`<g class="svg-hotspot" onclick="openPianoModal()"><path d="M107 243 Q107 163 227 163 Q327 163 347 220 L347 263 L107 263 Z" fill="#090d16" stroke="#d4af37" stroke-width="2"/><rect x="117" y="243" width="220" height="15" fill="#f8fafc"/><rect x="127" y="263" width="12" height="83" fill="#090d16"/><rect x="317" y="263" width="12" height="83" fill="#090d16"/></g><g class="svg-hotspot" onclick="inspectParlorClock()"><rect x="520" y="70" width="117" height="275" rx="6" fill="#2c1e14" stroke="#785a28" stroke-width="3.5"/><circle cx="578" cy="123" r="37" fill="#f5f0e6" stroke="#d4af37" stroke-width="3"/><line x1="578" y1="123" x2="578" y2="99" stroke="#18181b" stroke-width="3"/><line x1="578" y1="123" x2="597" y2="123" stroke="#18181b" stroke-width="3"/><line x1="578" y1="183" x2="578" y2="290" stroke="#d4af37" stroke-width="3"/><circle cx="578" cy="295" r="16" fill="#d4af37"/></g>`);
+            if (r === 'kitchen_1f') return wrapRoomSvg(`<g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s2KitchenLog)"><rect x="173" y="243" width="453" height="17" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.5"/><rect x="187" y="260" width="427" height="87" fill="#1e293b"/><ellipse cx="293" cy="227" rx="45" ry="17" fill="#475569" stroke="#94a3b8" stroke-width="2"/><rect x="433" y="210" width="80" height="33" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/></g>`);
+            if (r === 'bath_1f') return wrapRoomSvg(`<g class="svg-hotspot" onclick="inspectBathFaucet()"><path d="M173 243 L627 243 L597 340 L203 340 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/><path d="M563 243 V197 Q563 180 543 180 Q530 180 530 193" fill="none" stroke="#d4af37" stroke-width="8" stroke-linecap="round"/><circle cx="530" cy="208" r="5" fill="#38bdf8"/></g>`);
+            if (r === 'shower_1f') return wrapRoomSvg(`<g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s2ShowerLog)"><rect x="273" y="87" width="253" height="258" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="4"/><path d="M313 345 V120 Q313 103 343 103 L360 117" fill="none" stroke="#94a3b8" stroke-width="5"/></g>`);
+            if (r === 'boiler_1f') return wrapRoomSvg(`<g class="svg-hotspot" onclick="inspectBoilerValve()"><rect x="220" y="110" width="227" height="235" rx="28" fill="#27272a" stroke="#52525b" stroke-width="4"/><circle cx="333" cy="183" r="31" fill="#090d16" stroke="#d4af37" stroke-width="3"/><line x1="333" y1="183" x2="352" y2="170" stroke="#ef4444" stroke-width="3"/><path d="M447 213 H527 V280" fill="none" stroke="#71717a" stroke-width="9"/><circle cx="527" cy="213" r="21" fill="none" stroke="#dc2626" stroke-width="5"/><line x1="506" y1="213" x2="548" y2="213" stroke="#dc2626" stroke-width="4"/><line x1="527" y1="192" x2="527" y2="234" stroke="#dc2626" stroke-width="4"/></g>`);
+            if (r === 'small_1f') return wrapRoomSvg(`<rect x="240" y="257" width="320" height="16" rx="3" fill="#3b281c" stroke="#785a28" stroke-width="1.5"/><rect x="257" y="273" width="287" height="75" fill="#241811"/><g class="svg-hotspot" onclick="inspectMusicBox()"><rect x="343" y="203" width="113" height="53" rx="6" fill="#5c3a21" stroke="#d4af37" stroke-width="3"/><polygon points="343,203 457,203 440,173 360,173" fill="#3b2313" stroke="#d4af37" stroke-width="2"/><circle cx="400" cy="230" r="7" fill="#090d16" stroke="#facc15" stroke-width="2"/><rect x="367" y="183" width="67" height="13" rx="3" fill="#facc15"/></g>`);
+            return wrapRoomSvg(`<g class="svg-hotspot" onclick="openSealedDoorModal()"><rect x="247" y="53" width="307" height="292" rx="8" fill="#181b24" stroke="#d4af37" stroke-width="5"/><line x1="400" y1="53" x2="400" y2="345" stroke="#090d16" stroke-width="4"/><circle cx="343" cy="97" r="12" fill="${Game.s2.pianoSolved ? '#22c55e' : '#dc2626'}" stroke="#090d16" stroke-width="2"/><circle cx="457" cy="97" r="12" fill="${Game.s2.valveSolved ? '#22c55e' : '#dc2626'}" stroke="#090d16" stroke-width="2"/><circle cx="400" cy="210" r="52" fill="#0d111a" stroke="#d4af37" stroke-width="3.5"/><text x="400" y="218" text-anchor="middle" fill="#f3e5ab" font-size="19" letter-spacing="5">💧💨🔔</text></g>`);
+        }
+
+        function openPianoModal() {
+            const u = L().ui; SoundEngine.sfx('click');
+            if (Game.s2.pianoSolved) { logMsg(u.s2PianoOk); return; }
+            Game.s2.pianoBuffer = [];
+            const whiteNotes = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+            openModal(u.s2PianoTitle, `<div class="space-y-3"><div id="piano-dots" class="flex justify-center gap-3 text-lg text-[#d4af37]"><span>○</span><span>○</span><span>○</span><span>○</span></div><div class="relative flex gap-1 bg-[#0b0e14] p-2.5 rounded-xl border border-[#d4af37]/40">${whiteNotes.map(n => `<button onclick="pressPianoKey('${n}')" class="piano-key-white flex-1 h-32 sm:h-44 focus:outline-none"></button>`).join('')}<button onclick="pressPianoKey('C#4')" class="piano-key-black absolute top-2.5 left-[11%] w-[7%] h-20 sm:h-28"></button><button onclick="pressPianoKey('D#4')" class="piano-key-black absolute top-2.5 left-[23%] w-[7%] h-20 sm:h-28"></button><button onclick="pressPianoKey('F#4')" class="piano-key-black absolute top-2.5 left-[47%] w-[7%] h-20 sm:h-28"></button><button onclick="pressPianoKey('G#4')" class="piano-key-black absolute top-2.5 left-[59%] w-[7%] h-20 sm:h-28"></button><button onclick="pressPianoKey('A#4')" class="piano-key-black absolute top-2.5 left-[71%] w-[7%] h-20 sm:h-28"></button></div></div>`);
+        }
+
+        function pressPianoKey(note) {
+            const u = L().ui; SoundEngine.playNote(note, 0.45, 0.48, 0); Game.s2.pianoBuffer.push(note);
+            const dotsEl = document.getElementById('piano-dots');
+            if (dotsEl) dotsEl.innerHTML = [0, 1, 2, 3].map(i => i < Game.s2.pianoBuffer.length ? '<span class="text-[#f3e5ab]">●</span>' : '<span>○</span>').join('');
+            if (Game.s2.pianoBuffer.length === 4) {
+                if (Game.s2.pianoBuffer.every((val, idx) => val === Game.s2.pianoTarget[idx])) {
+                    Game.s2.pianoSolved = true;
+                    setTimeout(() => { SoundEngine.sfx('unlock'); closeModal(); renderCurrentRoom(); if (!checkStage2Clear()) logMsg(u.s2PianoOk); }, 280);
+                } else {
+                    setTimeout(() => { SoundEngine.sfx('error'); Game.s2.pianoBuffer = []; if (dotsEl) dotsEl.innerHTML = '<span>○</span><span>○</span><span>○</span><span>○</span>'; logMsg(u.s2PianoNg); }, 280);
+                }
+            }
+        }
+
+        function openSealedDoorModal() {
+            const u = L().ui; SoundEngine.sfx('click');
+            if (Game.s2.valveSolved) { logMsg(u.s2ValveLocked); return; }
+            const pSt = Game.s2.pianoSolved ? `<span class="text-emerald-400 font-bold">${u.s2Unlocked}</span>` : `<span class="text-red-400 font-bold">${u.s2Locked}</span>`;
+            const vSt = Game.s2.valveSolved ? `<span class="text-emerald-400 font-bold">${u.s2Unlocked}</span>` : `<span class="text-red-400 font-bold">${u.s2Locked}</span>`;
+            const dials = [0, 1, 2].map(i => `<div class="flex flex-col items-center gap-1"><span class="text-lg">${['💧', '💨', '🔔'][i]}</span><button onclick="stepValveDigit(${i}, 1)" class="w-11 sm:w-12 py-1 rounded bg-slate-800 border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▲</button><div id="valve-disp-${i}" class="mono-font w-11 sm:w-12 h-12 sm:h-14 flex items-center justify-center text-2xl sm:text-3xl font-bold bg-black border-2 border-[#d4af37] rounded-lg text-[#f3e5ab]">${Game.s2.valveInput[i]}</div><button onclick="stepValveDigit(${i}, -1)" class="w-11 sm:w-12 py-1 rounded bg-slate-800 border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▼</button></div>`).join('');
+            openModal(u.s2SealTitle, `<div class="space-y-4 text-center"><div class="grid grid-cols-2 gap-2 bg-[#0b0e14] p-2.5 rounded-xl border border-[#d4af37]/40 text-xs"><div>${u.s2SealMelody}${pSt}</div><div>${u.s2SealPressure}${vSt}</div></div><div class="flex justify-center gap-4">${dials}</div><button onclick="checkSealedDoorValve()" class="w-full py-2.5 rounded-xl bg-[#9a7216] hover:bg-[#b8860b] text-white font-bold">${u.s2ValveBtn}</button></div>`);
+        }
+
+        function stepValveDigit(idx, delta) { SoundEngine.sfx('click'); Game.s2.valveInput[idx] = (Game.s2.valveInput[idx] + delta + 10) % 10; const el = document.getElementById(`valve-disp-${idx}`); if (el) el.textContent = Game.s2.valveInput[idx]; }
+
+        function checkSealedDoorValve() {
+            const [v0, v1, v2] = Game.s2.valveInput;
+            if (v0 === 3 && v1 === 6 && v2 === 4) {
+                Game.s2.valveSolved = true;
+                SoundEngine.sfx('unlock');
+                closeModal();
+                renderCurrentRoom();
+                if (!checkStage2Clear()) logMsg(L().ui.s2ValveOk);
+            } else {
+                SoundEngine.sfx('error');
+                Game.s2.valveInput = [0, 0, 0];
+                closeModal();
+                renderCurrentRoom();
+                logMsg(L().ui.s2ValveNg);
+            }
+        }
+
+        function checkStage2Clear() {
+            if (Game.s2.pianoSolved && Game.s2.valveSolved) {
+                const u = L().ui; clearInterval(Game.timerId); Game.isPaused = true; SoundEngine.sfx('clear');
+                document.getElementById('result-overlay').classList.remove('hidden');
+                document.getElementById('result-icon').textContent = '⚙️🚪✨';
+                document.getElementById('result-title').textContent = u.s2ClearTitle;
+                document.getElementById('result-desc').innerHTML = `<p>${u.s2ClearDesc}</p>`;
+                document.getElementById('result-actions').innerHTML = `<button onclick="startStage3()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] text-white font-bold">${u.s2ClearBtn}</button>`;
+                return true;
+            }
+            return false;
+        }
+
+        // =========================================================================
+        // 9. STAGE 3：地下エリア（複数エリアSVG・5×5神経衰弱・3×3連動スイッチ）
+        // =========================================================================
+        function startStage3() {
+            Game.stage = 3;
+            Game.s3 = { room: 'underground_hall', quizSolved: false, memorySolved: false, simonSolved: false, lightsOutSolved: false, chestLetters: ['A', 'A', 'A'] };
+            document.getElementById('stage1-nav').classList.add('hidden');
+            document.getElementById('stage23-nav').classList.remove('hidden');
+            showGameUI();
+            renderInventory();
+            moveStage3Room('underground_hall');
+            startTimer(300);
+            SoundEngine.startBgm();
+            logMsg(L().ui.s3StartLog);
+        }
+
+        function moveStage3Room(roomId) { SoundEngine.sfx('turn'); Game.s3.room = roomId; document.getElementById('location-title').textContent = L().rooms3[roomId]; renderCurrentRoom(); }
+        function inspectS3Altar() { SoundEngine.sfx('click'); addMemo('s3_altar', L().rooms3.underground_game, L().ui.s3AltarLog); logMsg(L().ui.s3AltarLog); }
+        function inspectS3SecretDesk() {
+            const d = L(); Game.evidence.foundSecretPlan = true; addItem('s3_secret_file'); addMemo('s3_secret', d.items.s3_secret_file.name, d.items.s3_secret_file.desc);
+            openModal(d.ui.s3SecretTitle, `<div class="space-y-2 text-xs text-slate-200 leading-relaxed bg-[#0b0e14] p-3 rounded-xl border border-[#d4af37]/40">${d.ui.s3SecretBody}</div>`);
+            logMsg(d.ui.s3SecretLog);
+        }
+
+        function buildStage3Svg() {
+            const r = Game.s3.room;
+            if (r === 'underground_hall') return wrapRoomSvg(`<g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s3Hall1)"><rect x="140" y="100" width="193" height="153" rx="6" fill="#182032" stroke="#d4af37" stroke-width="3"/><rect x="163" y="123" width="60" height="47" fill="none" stroke="#94a3b8" stroke-width="1.5"/><rect x="250" y="123" width="60" height="47" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="223" y1="147" x2="250" y2="147" stroke="#d4af37" stroke-width="2"/></g><g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s3Hall2)"><rect x="453" y="100" width="193" height="153" rx="6" fill="#1e2433" stroke="#64748b" stroke-width="3"/><line x1="480" y1="137" x2="620" y2="137" stroke="#d4af37" stroke-width="1.5"/><line x1="480" y1="163" x2="620" y2="163" stroke="#94a3b8" stroke-width="1.5"/><line x1="480" y1="190" x2="587" y2="190" stroke="#94a3b8" stroke-width="1.5"/></g>`, 'underground');
+            if (r === 'underground_game') return wrapRoomSvg(`<g class="svg-hotspot" onclick="openQuizModal()"><rect x="87" y="77" width="147" height="180" rx="8" fill="#1a2234" stroke="${Game.s3.quizSolved ? '#22c55e' : '#d4af37'}" stroke-width="3"/><rect x="103" y="93" width="113" height="77" rx="4" fill="#090d16" stroke="#475569" stroke-width="1.5"/><text x="160" y="140" text-anchor="middle" fill="#facc15" font-size="32" font-weight="bold">？</text><circle cx="130" cy="200" r="9" fill="#dc2626"/><circle cx="160" cy="200" r="9" fill="#2563eb"/><circle cx="190" cy="200" r="9" fill="#16a34a"/></g><g class="svg-hotspot" onclick="openMemoryModal()"><rect x="327" y="77" width="147" height="180" rx="8" fill="#1a2234" stroke="${Game.s3.memorySolved ? '#22c55e' : '#d4af37'}" stroke-width="3"/><rect x="353" y="97" width="39" height="55" rx="4" fill="#f8fafc" stroke="#d4af37" stroke-width="1.5"/><text x="373" y="132" text-anchor="middle" fill="#dc2626" font-size="22">♠</text><rect x="408" y="110" width="39" height="55" rx="4" fill="#7f1d1d" stroke="#d4af37" stroke-width="1.5"/><text x="427" y="145" text-anchor="middle" fill="#facc15" font-size="20">✦</text></g><g class="svg-hotspot" onclick="openSimonModal()"><rect x="567" y="77" width="147" height="180" rx="8" fill="#1a2234" stroke="${Game.s3.simonSolved ? '#22c55e' : '#d4af37'}" stroke-width="3"/><rect x="597" y="100" width="37" height="37" rx="5" fill="#dc2626"/><rect x="647" y="100" width="37" height="37" rx="5" fill="#0284c7"/><rect x="597" y="150" width="37" height="37" rx="5" fill="#16a34a"/><rect x="647" y="150" width="37" height="37" rx="5" fill="#d97706"/></g><g class="svg-hotspot" onclick="inspectS3Altar()"><polygon points="280,345 303,277 497,277 520,345" fill="#272e3f" stroke="#d4af37" stroke-width="2"/><line x1="323" y1="300" x2="477" y2="300" stroke="#d4af37" stroke-width="1.5"/><line x1="313" y1="320" x2="487" y2="320" stroke="#94a3b8" stroke-width="1.5"/></g>`, 'underground');
+            if (r === 'underground_archive') return wrapRoomSvg(`<g class="svg-hotspot" onclick="SoundEngine.sfx('click'); logMsg(L().ui.s3ArchiveLog)"><rect x="87" y="77" width="173" height="268" rx="4" fill="#241811" stroke="#785a28" stroke-width="3.5"/><line x1="93" y1="157" x2="253" y2="157" stroke="#5c431d" stroke-width="4"/><line x1="93" y1="243" x2="253" y2="243" stroke="#5c431d" stroke-width="4"/></g><rect x="347" y="80" width="167" height="265" rx="4" fill="#181f2e" stroke="${Game.s3.lightsOutSolved ? '#22c55e' : '#475569'}" stroke-width="3.5"/><g class="svg-hotspot" onclick="openLightsOutModal()"><rect x="553" y="123" width="140" height="140" rx="8" fill="#111622" stroke="#d4af37" stroke-width="3"/><circle cx="590" cy="160" r="9" fill="#facc15"/><circle cx="623" cy="160" r="9" fill="#334155"/><circle cx="657" cy="160" r="9" fill="#facc15"/><circle cx="590" cy="193" r="9" fill="#334155"/><circle cx="623" cy="193" r="9" fill="#facc15"/><circle cx="657" cy="193" r="9" fill="#334155"/><circle cx="590" cy="227" r="9" fill="#facc15"/><circle cx="623" cy="227" r="9" fill="#334155"/><circle cx="657" cy="227" r="9" fill="#facc15"/></g>`, 'underground');
+            if (r === 'underground_secret') return wrapRoomSvg(`<g class="svg-hotspot" onclick="inspectS3SecretDesk()"><rect x="193" y="243" width="413" height="17" rx="3" fill="#3b281c" stroke="#d4af37" stroke-width="2"/><rect x="213" y="260" width="373" height="87" fill="#1e1510"/><rect x="240" y="223" width="100" height="20" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/><rect x="360" y="228" width="80" height="15" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><rect x="477" y="203" width="24" height="40" rx="4" fill="#7e22ce" stroke="#e9d5ff" stroke-width="1.5"/><rect x="482" y="195" width="13" height="8" fill="#d4af37"/><rect x="530" y="219" width="50" height="25" rx="3" fill="#334155" stroke="#d4af37" stroke-width="1.5"/></g>`, 'underground');
+            return wrapRoomSvg(`<rect x="127" y="70" width="187" height="203" rx="4" fill="#141b2d" stroke="#d4af37" stroke-width="3.5"/><circle cx="220" cy="172" r="61" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="220" cy="172" r="8" fill="#facc15"/><g class="svg-hotspot" onclick="openFinalChestModal()"><rect x="400" y="217" width="227" height="128" rx="11" fill="#8c6b1f" stroke="#fef08a" stroke-width="3.5"/><rect x="400" y="267" width="227" height="12" fill="#291d14"/><rect x="483" y="252" width="60" height="43" rx="7" fill="#11151f" stroke="#fef08a" stroke-width="2"/><text x="513" y="280" text-anchor="middle" fill="#fef08a" font-family="monospace" font-size="19" font-weight="bold">${Game.s3.chestLetters.join('')}</text></g>`);
+        }
+
+        // クイズ3問正解せよ
+        let currentQuizSet = [], currentQuizStep = 0;
+        function openQuizModal() {
+            const d = L(); SoundEngine.sfx('click');
+            if (Game.s3.quizSolved) { logMsg(d.ui.s3QuizOk); return; }
+            currentQuizSet = [...d.quizzes].sort(() => Math.random() - 0.5).slice(0, 3);
+            currentQuizStep = 0;
+            renderQuizQuestion();
+        }
+        function renderQuizQuestion() {
+            const d = L(), item = currentQuizSet[currentQuizStep];
+            openModal(`${d.ui.s3QuizTitle} (${currentQuizStep + 1} / 3)`, `<div class="space-y-2.5"><p class="text-xs sm:text-sm font-bold text-[#f3e5ab]">${item.q}</p><div class="space-y-1.5">${item.choices.map((c, idx) => `<button onclick="answerQuiz(${idx})" class="w-full p-2.5 rounded-lg bg-[#0b0e14] hover:bg-[#33291b] border border-[#d4af37]/50 text-left text-xs text-[#f3e5ab] transition">${idx + 1}. ${c}</button>`).join('')}</div></div>`);
+        }
+        function answerQuiz(idx) {
+            const d = L();
+            if (idx === currentQuizSet[currentQuizStep].ans) {
+                SoundEngine.sfx('item'); currentQuizStep++;
+                if (currentQuizStep >= 3) { Game.s3.quizSolved = true; addItem('s3_frag1'); addMemo('s3_frag1', d.items.s3_frag1.name, d.items.s3_frag1.desc); closeModal(); renderCurrentRoom(); logMsg(d.ui.s3QuizOk); }
+                else renderQuizQuestion();
+            } else { SoundEngine.sfx('error'); closeModal(); logMsg(d.ui.s3QuizNg); }
+        }
+
+        // 5×5 神経衰弱盤
+        let memCards = [], memFlipped = [], memMatched = 0;
+        function openMemoryModal() {
+            const d = L(); SoundEngine.sfx('click');
+            if (Game.s3.memorySolved) { logMsg(d.ui.s3MemOk); return; }
+            const pairSymbols = ['🕯️', '🗝️', '🌙', '⏳', '⚖️', '🕰️', '📜', '🔮', '🧭', '🔔', '👑', '⚓'];
+            const deck24 = [...pairSymbols, ...pairSymbols].sort(() => Math.random() - 0.5);
+            memCards = []; let p = 0;
+            for (let i = 0; i < 25; i++) memCards.push(i === 12 ? '★' : deck24[p++]);
+            memFlipped = []; memMatched = 0;
+            const gridHtml = memCards.map((sym, idx) => idx === 12
+                ? `<div class="h-10 sm:h-12 rounded-lg bg-[#2a2114] border-2 border-[#d4af37] text-base sm:text-xl flex items-center justify-center text-[#f3e5ab]">${sym}</div>`
+                : `<button id="mem-card-${idx}" onclick="flipMemCard(${idx})" class="h-10 sm:h-12 rounded-lg bg-[#1a2030] border border-[#d4af37]/50 text-base sm:text-xl flex items-center justify-center font-bold text-[#f3e5ab] transition">？</button>`
+            ).join('');
+            openModal(d.ui.s3MemTitle, `<div class="grid grid-cols-5 gap-1 sm:gap-1.5">${gridHtml}</div>`);
+        }
+        function flipMemCard(idx) {
+            if (idx === 12 || memFlipped.length >= 2 || memFlipped.includes(idx)) return;
+            const btn = document.getElementById(`mem-card-${idx}`);
+            if (!btn || btn.dataset.done === '1') return;
+            SoundEngine.sfx('click'); btn.textContent = memCards[idx]; btn.classList.add('bg-[#33291b]'); memFlipped.push(idx);
+            if (memFlipped.length === 2) {
+                const [a, b] = memFlipped;
+                if (memCards[a] === memCards[b]) {
+                    SoundEngine.sfx('item'); document.getElementById(`mem-card-${a}`).dataset.done = '1'; document.getElementById(`mem-card-${b}`).dataset.done = '1'; memFlipped = []; memMatched++;
+                    if (memMatched === 12) {
+                        const d = L(); Game.s3.memorySolved = true; addItem('s3_frag2'); addMemo('s3_frag2', d.items.s3_frag2.name, d.items.s3_frag2.desc);
+                        setTimeout(() => { closeModal(); renderCurrentRoom(); logMsg(d.ui.s3MemOk); }, 320);
+                    }
+                } else {
+                    setTimeout(() => { SoundEngine.sfx('error'); [a, b].forEach(k => { const el = document.getElementById(`mem-card-${k}`); if (el) { el.textContent = '？'; el.classList.remove('bg-[#33291b]'); } }); memFlipped = []; }, 460);
+                }
+            }
+        }
+
+        // 記憶電子回路
+        let simonSeq = [], simonUser = [], simonRound = 1, simonLock = false;
+        function openSimonModal() {
+            const u = L().ui; SoundEngine.sfx('click');
+            if (Game.s3.simonSolved) { logMsg(u.s3SimonOk); return; }
+            simonRound = 1;
+            const colors = ['bg-red-700', 'bg-sky-700', 'bg-emerald-700', 'bg-amber-600'];
+            openModal(u.s3SimonTitle, `<div class="space-y-2.5 text-center"><p id="simon-status" class="text-xs text-[#d4af37]">${u.s3SimonWait}</p><div class="grid grid-cols-2 gap-2.5">${[0, 1, 2, 3].map(i => `<button id="simon-btn-${i}" onclick="pressSimon(${i})" class="h-16 sm:h-20 rounded-xl ${colors[i]} opacity-45 border-2 border-white/20 transition"></button>`).join('')}</div></div>`);
+            startSimonRound();
+        }
+        function startSimonRound() {
+            const u = L().ui; const len = simonRound + 2;
+            simonSeq = Array.from({ length: len }, () => Math.floor(Math.random() * 4));
+            simonUser = []; simonLock = true;
+            const st = document.getElementById('simon-status'); if (st) st.textContent = `${u.s3SimonWait} (${simonRound}/3)`;
+            simonSeq.forEach((pad, step) => {
+                setTimeout(() => {
+                    flashSimonPad(pad);
+                    if (step === simonSeq.length - 1) setTimeout(() => { simonLock = false; if (st) st.textContent = `${u.s3SimonGo} (${simonRound}/3)`; }, 420);
+                }, 520 * (step + 1));
+            });
+        }
+        function flashSimonPad(idx) {
+            SoundEngine.playTone([329.63, 392.00, 493.88, 587.33][idx], 'sine', 0.22, 0.4);
+            const el = document.getElementById(`simon-btn-${idx}`);
+            if (el) { el.classList.remove('opacity-45'); el.classList.add('opacity-100', 'scale-105'); setTimeout(() => { el.classList.remove('opacity-100', 'scale-105'); el.classList.add('opacity-45'); }, 240); }
+        }
+        function pressSimon(idx) {
+            if (simonLock) return;
+            const d = L(); flashSimonPad(idx); simonUser.push(idx);
+            if (simonUser[simonUser.length - 1] !== simonSeq[simonUser.length - 1]) { SoundEngine.sfx('error'); closeModal(); logMsg(d.ui.s3SimonNg); return; }
+            if (simonUser.length === simonSeq.length) {
+                if (simonRound < 3) { simonRound++; SoundEngine.sfx('item'); setTimeout(startSimonRound, 550); }
+                else { Game.s3.simonSolved = true; addItem('s3_frag3'); addMemo('s3_frag3', d.items.s3_frag3.name, d.items.s3_frag3.desc); setTimeout(() => { closeModal(); renderCurrentRoom(); logMsg(d.ui.s3SimonOk); }, 320); }
+            }
+        }
+
+        // 3×3 連動スイッチ（標準ライツアウト）
+        let loGrid = [], loInit = [];
+        function openLightsOutModal() {
+            const u = L().ui; SoundEngine.sfx('click');
+            if (Game.s3.lightsOutSolved) { logMsg(u.s3SwitchOk); return; }
+            loGrid = Array(9).fill(true); [0, 4, 8, 2].forEach(m => applyLoToggle(m)); loInit = [...loGrid];
+            renderLightsOutBoard();
+        }
+        function resetLightsOutBoard() { SoundEngine.sfx('click'); loGrid = [...loInit]; renderLightsOutBoard(); }
+        function applyLoToggle(idx) {
+            const r = Math.floor(idx / 3), c = idx % 3;
+            [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([nr, nc]) => { if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) loGrid[nr * 3 + nc] = !loGrid[nr * 3 + nc]; });
+        }
+        function renderLightsOutBoard() {
+            const u = L().ui;
+            openModal(u.s3SwitchTitle, `<div class="space-y-3 text-center"><div class="grid grid-cols-3 gap-2 max-w-[240px] mx-auto">${loGrid.map((on, i) => `<button onclick="pressLoCell(${i})" class="h-14 sm:h-16 rounded-xl border-2 transition font-bold text-xl ${on ? 'bg-[#b8860b] border-[#fef08a] text-white shadow-[0_0_12px_rgba(250,204,21,0.5)]' : 'bg-[#0b0e14] border-slate-700 text-slate-600'}">${on ? '✦' : '・'}</button>`).join('')}</div><button onclick="resetLightsOutBoard()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-slate-200">${u.s3SwitchReset}</button></div>`);
+        }
+        function pressLoCell(idx) {
+            SoundEngine.sfx('click'); applyLoToggle(idx); renderLightsOutBoard();
+            if (loGrid.every(Boolean)) { Game.s3.lightsOutSolved = true; SoundEngine.sfx('unlock'); setTimeout(() => { closeModal(); renderCurrentRoom(); logMsg(L().ui.s3SwitchOk); }, 280); }
+        }
+
+        // 最終宝箱解錠モーダル
+        function openFinalChestModal() {
+            const u = L().ui; SoundEngine.sfx('click');
+            const dials = [0, 1, 2].map(i => `<div class="flex flex-col items-center gap-1"><button onclick="stepChestLetter(${i}, 1)" class="w-12 sm:w-14 py-1 rounded bg-slate-800 border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▲</button><div id="chest-disp-${i}" class="mono-font w-12 sm:w-14 h-14 sm:h-16 flex items-center justify-center text-2xl sm:text-3xl font-bold bg-black border-2 border-[#d4af37] rounded-xl text-[#f3e5ab]">${Game.s3.chestLetters[i]}</div><button onclick="stepChestLetter(${i}, -1)" class="w-12 sm:w-14 py-1 rounded bg-slate-800 border border-[#d4af37]/50 text-[#f3e5ab] font-bold">▼</button></div>`).join('');
+            openModal(u.s3ChestTitle, `<div class="space-y-4 text-center"><div class="flex justify-center gap-3">${dials}</div><button onclick="checkFinalChest()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] text-white font-bold">${u.s3ChestBtn}</button></div>`);
+        }
+        function stepChestLetter(idx, delta) {
+            SoundEngine.sfx('click');
+            const next = (Game.s3.chestLetters[idx].charCodeAt(0) - 65 + delta + 26) % 26;
+            Game.s3.chestLetters[idx] = String.fromCharCode(65 + next);
+            const el = document.getElementById(`chest-disp-${idx}`); if (el) el.textContent = Game.s3.chestLetters[idx];
+            renderCurrentRoom();
+        }
+        function checkFinalChest() {
+            if (Game.s3.chestLetters.join('') === 'DGJ') {
+                closeModal();
+                showClearScreen();
+            } else {
+                SoundEngine.sfx('error');
+                Game.s3.chestLetters = ['A', 'A', 'A'];
+                closeModal();
+                renderCurrentRoom();
+                logMsg(L().ui.s3ChestNg);
+            }
+        }
+
+        // =========================================================================
+        // 10. クリア画面（第1画面）＆ エンディング画面（第2画面）完全分離
+        // =========================================================================
+        function evaluateRank() {
+            const d = L();
+            const c1 = Game.evidence.foundKenta, c2 = Game.evidence.foundKurosaki, c3 = Game.evidence.foundWomanBody;
+            const corpseCount = (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0);
+            if (c1 && c2 && c3 && Game.evidence.isStage2AnomalyFound && Game.evidence.foundSecretPlan) return { rank: 'S', subtitle: d.ranks.S, corpseCount };
+            if (c3) return { rank: 'A', subtitle: d.ranks.A, corpseCount };
+            if (corpseCount === 2) return { rank: 'B', subtitle: d.ranks.B, corpseCount };
+            return { rank: 'C', subtitle: d.ranks.C, corpseCount };
+        }
+
+        function showClearScreen() {
+            const u = L().ui;
+            clearInterval(Game.timerId);
+            Game.isPaused = true;
+            SoundEngine.stopBgm();
+            SoundEngine.sfx('clear');
+            const elapsedSec = Math.max(1, Math.floor((Date.now() - Game.stats.startTime) / 1000));
+            const timeText = formatClearTime(elapsedSec);
+            const ev = evaluateRank();
+            saveClearedEnding(ev.rank, elapsedSec);
+            updateTitleEndingsButton();
+
+            document.getElementById('result-overlay').classList.remove('hidden');
+            document.getElementById('result-icon').textContent = '🗝️🚪✨';
+            document.getElementById('result-title').textContent = ev.rank === 'S' ? u.clearTitleS : u.clearTitleNormal;
+            document.getElementById('result-desc').innerHTML = `<div class="space-y-4 text-left"><p class="text-slate-200 leading-relaxed">${u.clearDesc}</p><div class="p-3.5 rounded-xl bg-black/70 border border-[#d4af37]/70 flex items-center justify-between"><div><div class="text-[10px] tracking-widest text-[#d4af37]">DETECTIVE RANK</div><div class="text-xs sm:text-sm font-bold text-[#f3e5ab]">${ev.subtitle}</div><div class="text-[11px] text-slate-400 mt-1">${u.clearTimeLabel}: ${timeText} / ${u.clearCorpseLabel}: ${ev.corpseCount}</div></div><div class="text-4xl font-extrabold text-[#d4af37] px-2">${ev.rank}</div></div></div>`;
+            document.getElementById('result-actions').innerHTML = `<button onclick="showEndingScreen('${ev.rank}')" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] text-white font-bold tracking-wider">${u.clearNextBtn}</button>`;
+        }
+
+        function showEndingScreen(rank) {
+            const u = L().ui; SoundEngine.sfx('turn');
+            document.getElementById('result-icon').textContent = rank === 'S' ? '🔍⚖️🌅' : '🌫️🕯️🥀';
+            document.getElementById('result-title').textContent = rank === 'S' ? `TRUE ${u.clearTitleS}` : u.clearTitleNormal;
+            document.getElementById('result-desc').innerHTML = `<div class="text-left">${rank === 'S' ? u.endBodyS : u.endBodyNormal}</div>`;
+            document.getElementById('result-actions').innerHTML = `<button onclick="returnToTitle()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#8c6b1f] to-[#b8860b] text-white font-bold tracking-wider">${u.backTitleBtn}</button>`;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (Game.stage === 1 && !Game.isPaused) {
+                if (e.key === 'ArrowLeft') rotateStage1View(-1);
+                if (e.key === 'ArrowRight') rotateStage1View(1);
+            }
+            if (e.key === 'Escape') closeModal();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateStaticTexts();
+        });
+    </script>
+</body>
+</html>
